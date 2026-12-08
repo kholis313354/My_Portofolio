@@ -303,75 +303,75 @@ function PenroseTriangle() {
         }
       `}</style>
       <svg width="502" height="480" viewBox="0 0 502 480" preserveAspectRatio="xMinYMin meet" xmlns="http://www.w3.org/2000/svg" xmlnsXlink="http://www.w3.org/1999/xlink" style={{ display: 'block', maxWidth: '100%', margin: 'auto', height: '100%' }}>
-      <defs>
-        <linearGradient gradientUnits="userSpaceOnUse" x1="-819.2" x2="819.2" spreadMethod="pad" gradientTransform="matrix(0.257568359375 0 0 0.225189208984375 251 224.45)" id="penrose-grad-0">
-          <stop offset="0.29411764705882354" stopColor="#00ffff"/>
-          <stop offset="0.7490196078431373" stopColor="#00ff88"/>
-        </linearGradient>
-        <linearGradient gradientUnits="userSpaceOnUse" x1="-819.2" x2="819.2" spreadMethod="pad" gradientTransform="matrix(0.2105712890625 0 0 0.203826904296875 212.5 206.95)" id="penrose-grad-1">
-          <stop offset="0" stopColor="#00ffff"/>
-          <stop offset="1" stopColor="#00b4d8"/>
-        </linearGradient>
-        <linearGradient gradientUnits="userSpaceOnUse" x1="-819.2" x2="819.2" spreadMethod="pad" gradientTransform="matrix(-0.0947723388671875 -0.1638336181640625 0.17742919921875 -0.102630615234375 212.1 341.8)" id="penrose-grad-2">
-          <stop offset="0" stopColor="#0a0f1e"/>
-          <stop offset="1" stopColor="#050a14"/>
-        </linearGradient>
-        <linearGradient gradientUnits="userSpaceOnUse" x1="-819.2" x2="819.2" spreadMethod="pad" gradientTransform="matrix(0.220855712890625 0 0 0.22412109375 281.05 225.35)" id="penrose-grad-3">
-          <stop offset="0" stopColor="#00ff88"/>
-          <stop offset="1" stopColor="#00cc6a"/>
-        </linearGradient>
-        <linearGradient gradientUnits="userSpaceOnUse" x1="-819.2" x2="819.2" spreadMethod="pad" gradientTransform="matrix(0.069305419921875 0.1433563232421875 -0.05828857421875 0.0281829833984375 352.9 225.2)" id="penrose-grad-4">
-          <stop offset="0" stopColor="#00ffff"/>
-          <stop offset="1" stopColor="#7000ff"/>
-        </linearGradient>
-        <linearGradient gradientUnits="userSpaceOnUse" x1="-819.2" x2="819.2" spreadMethod="pad" gradientTransform="matrix(0.156219482421875 0.008209228515625 -0.0032806396484375 0.0624542236328125 245.3 388.45)" id="penrose-grad-5">
-          <stop offset="0" stopColor="#00ff88"/>
-          <stop offset="1" stopColor="#00ffff"/>
-        </linearGradient>
-        <linearGradient gradientUnits="userSpaceOnUse" x1="-819.2" x2="819.2" spreadMethod="pad" gradientTransform="matrix(0.0882568359375 -0.1304473876953125 0.0532379150390625 0.0360107421875 158.45 210.45)" id="penrose-grad-6">
-          <stop offset="0" stopColor="#00ffff"/>
-          <stop offset="1" stopColor="#00b4d8"/>
-        </linearGradient>
-        <linearGradient gradientUnits="userSpaceOnUse" x1="-819.2" x2="819.2" spreadMethod="pad" gradientTransform="matrix(0.0047760009765625 -0.0177764892578125 0.0206298828125 0.0055084228515625 359.5 353.8)" id="penrose-grad-7">
-          <stop offset="0" stopColor="#00ffff" stopOpacity="0"/>
-          <stop offset="1" stopColor="#00ff88" stopOpacity="0.5"/>
-        </linearGradient>
-        <linearGradient gradientUnits="userSpaceOnUse" x1="-819.2" x2="819.2" spreadMethod="pad" gradientTransform="matrix(-0.0160675048828125 0.0042572021484375 -0.0052337646484375 -0.019744873046875 259.35 127.75)" id="penrose-grad-8">
-          <stop offset="0" stopColor="#7000ff" stopOpacity="0"/>
-          <stop offset="1" stopColor="#0a0f1e" stopOpacity="0.5"/>
-        </linearGradient>
-        <linearGradient gradientUnits="userSpaceOnUse" x1="-819.2" x2="819.2" spreadMethod="pad" gradientTransform="matrix(0.0113525390625 0.011383056640625 -0.0138397216796875 0.0137786865234375 124.2 329.35)" id="penrose-grad-9">
-          <stop offset="0" stopColor="#00ff88" stopOpacity="0"/>
-          <stop offset="1" stopColor="#050a14" stopOpacity="0.25"/>
-        </linearGradient>
-        <filter id="penrose-glow">
-          <feGaussianBlur stdDeviation="20" />
-          <feComponentTransfer>
-            <feFuncA type="linear" slope="1.5" />
-          </feComponentTransfer>
-          <feBlend in2="SourceGraphic" />
-        </filter>
-      </defs>
-      <g>
-        <path ref={bgRef} fill="url(#penrose-grad-0)" filter="url(#penrose-glow)" d="M232 40 L270 40 462 373.95 445 408.95 57 408.95 40 373.95 232 40 M137.15 338.95 L364.9 338.95 251 140.9 137.15 338.95"/>
-        <path fill="url(#penrose-grad-1)" d="M364.9 338.95 L385 373.95 40 373.95 232 40 270 40 271 41.75 100.15 338.95 137.15 338.95 364.9 338.95"/>
-        <path fill="url(#penrose-grad-2)" d="M364.9 338.95 L251 140.9 269.5 108.75 445 408.95 57 408.95 40 373.95 385 373.95 364.9 338.95"/>
-        <path fill="url(#penrose-grad-3)" d="M137.15 338.95 L100.15 338.95 271 41.75 462 373.95 445 408.95 269.5 108.75 251 140.9 137.15 338.95"/>
-        <g className="penrose-spinner-group">
-          <path fill="url(#penrose-grad-4)" d="M370.6 343.75 L374.2 337.35 Q388.85 309 388.85 274.55 388.85 236.55 370.85 205.95 361.9 190.75 348.55 177.4 313.55 142.3 265.8 137.8 L269.95 134.4 281 125.5 268.65 110.15 263.85 109.7 262.55 109.6 Q323.9 113.2 368.35 157.65 384.4 173.7 395.15 191.95 416.75 228.75 416.75 274.5 416.75 320.7 394.8 357.7 L375.6 362.75 370.65 343.9 370.6 343.75 M251.45 137 L255.75 137.15 251.35 137.1 251.45 137"/>
-          <path fill="url(#penrose-grad-5)" d="M370.65 343.9 L366.95 349.8 362.7 355.8 365.7 375.2 385 372.3 376.75 382.45 375.75 383.6 368.35 391.4 Q319.95 439.85 251.45 439.85 L251.3 439.85 Q182.9 439.8 134.6 391.4 118.75 375.6 108.1 357.6 L108.2 357.35 113.2 338.55 132 343.6 132.1 343.8 Q140.95 358.7 154.1 371.85 194.35 412.1 251.3 412.1 L251.35 412.1 Q308.35 412.1 348.55 371.85 361.75 358.7 370.6 343.75 L370.65 343.9"/>
-          <path fill="url(#penrose-grad-6)" d="M108.1 357.6 Q86.15 320.65 86.15 274.5 86.15 228.75 107.8 192 118.5 173.7 134.6 157.65 182.9 109.3 251.35 109.25 L265.3 123.2 255.25 133.25 251.45 137 251.35 137.1 Q194.35 137.1 154.1 177.4 140.75 190.75 131.85 205.9 113.8 236.5 113.8 274.55 113.8 304.95 125.25 330.65 L107.25 323.75 100.15 342.15 Q103.7 349.9 108.2 357.35 L108.1 357.6"/>
+        <defs>
+          <linearGradient gradientUnits="userSpaceOnUse" x1="-819.2" x2="819.2" spreadMethod="pad" gradientTransform="matrix(0.257568359375 0 0 0.225189208984375 251 224.45)" id="penrose-grad-0">
+            <stop offset="0.29411764705882354" stopColor="#00ffff" />
+            <stop offset="0.7490196078431373" stopColor="#00ff88" />
+          </linearGradient>
+          <linearGradient gradientUnits="userSpaceOnUse" x1="-819.2" x2="819.2" spreadMethod="pad" gradientTransform="matrix(0.2105712890625 0 0 0.203826904296875 212.5 206.95)" id="penrose-grad-1">
+            <stop offset="0" stopColor="#00ffff" />
+            <stop offset="1" stopColor="#00b4d8" />
+          </linearGradient>
+          <linearGradient gradientUnits="userSpaceOnUse" x1="-819.2" x2="819.2" spreadMethod="pad" gradientTransform="matrix(-0.0947723388671875 -0.1638336181640625 0.17742919921875 -0.102630615234375 212.1 341.8)" id="penrose-grad-2">
+            <stop offset="0" stopColor="#0a0f1e" />
+            <stop offset="1" stopColor="#050a14" />
+          </linearGradient>
+          <linearGradient gradientUnits="userSpaceOnUse" x1="-819.2" x2="819.2" spreadMethod="pad" gradientTransform="matrix(0.220855712890625 0 0 0.22412109375 281.05 225.35)" id="penrose-grad-3">
+            <stop offset="0" stopColor="#00ff88" />
+            <stop offset="1" stopColor="#00cc6a" />
+          </linearGradient>
+          <linearGradient gradientUnits="userSpaceOnUse" x1="-819.2" x2="819.2" spreadMethod="pad" gradientTransform="matrix(0.069305419921875 0.1433563232421875 -0.05828857421875 0.0281829833984375 352.9 225.2)" id="penrose-grad-4">
+            <stop offset="0" stopColor="#00ffff" />
+            <stop offset="1" stopColor="#7000ff" />
+          </linearGradient>
+          <linearGradient gradientUnits="userSpaceOnUse" x1="-819.2" x2="819.2" spreadMethod="pad" gradientTransform="matrix(0.156219482421875 0.008209228515625 -0.0032806396484375 0.0624542236328125 245.3 388.45)" id="penrose-grad-5">
+            <stop offset="0" stopColor="#00ff88" />
+            <stop offset="1" stopColor="#00ffff" />
+          </linearGradient>
+          <linearGradient gradientUnits="userSpaceOnUse" x1="-819.2" x2="819.2" spreadMethod="pad" gradientTransform="matrix(0.0882568359375 -0.1304473876953125 0.0532379150390625 0.0360107421875 158.45 210.45)" id="penrose-grad-6">
+            <stop offset="0" stopColor="#00ffff" />
+            <stop offset="1" stopColor="#00b4d8" />
+          </linearGradient>
+          <linearGradient gradientUnits="userSpaceOnUse" x1="-819.2" x2="819.2" spreadMethod="pad" gradientTransform="matrix(0.0047760009765625 -0.0177764892578125 0.0206298828125 0.0055084228515625 359.5 353.8)" id="penrose-grad-7">
+            <stop offset="0" stopColor="#00ffff" stopOpacity="0" />
+            <stop offset="1" stopColor="#00ff88" stopOpacity="0.5" />
+          </linearGradient>
+          <linearGradient gradientUnits="userSpaceOnUse" x1="-819.2" x2="819.2" spreadMethod="pad" gradientTransform="matrix(-0.0160675048828125 0.0042572021484375 -0.0052337646484375 -0.019744873046875 259.35 127.75)" id="penrose-grad-8">
+            <stop offset="0" stopColor="#7000ff" stopOpacity="0" />
+            <stop offset="1" stopColor="#0a0f1e" stopOpacity="0.5" />
+          </linearGradient>
+          <linearGradient gradientUnits="userSpaceOnUse" x1="-819.2" x2="819.2" spreadMethod="pad" gradientTransform="matrix(0.0113525390625 0.011383056640625 -0.0138397216796875 0.0137786865234375 124.2 329.35)" id="penrose-grad-9">
+            <stop offset="0" stopColor="#00ff88" stopOpacity="0" />
+            <stop offset="1" stopColor="#050a14" stopOpacity="0.25" />
+          </linearGradient>
+          <filter id="penrose-glow">
+            <feGaussianBlur stdDeviation="20" />
+            <feComponentTransfer>
+              <feFuncA type="linear" slope="1.5" />
+            </feComponentTransfer>
+            <feBlend in2="SourceGraphic" />
+          </filter>
+        </defs>
+        <g>
+          <path ref={bgRef} fill="url(#penrose-grad-0)" filter="url(#penrose-glow)" d="M232 40 L270 40 462 373.95 445 408.95 57 408.95 40 373.95 232 40 M137.15 338.95 L364.9 338.95 251 140.9 137.15 338.95" />
+          <path fill="url(#penrose-grad-1)" d="M364.9 338.95 L385 373.95 40 373.95 232 40 270 40 271 41.75 100.15 338.95 137.15 338.95 364.9 338.95" />
+          <path fill="url(#penrose-grad-2)" d="M364.9 338.95 L251 140.9 269.5 108.75 445 408.95 57 408.95 40 373.95 385 373.95 364.9 338.95" />
+          <path fill="url(#penrose-grad-3)" d="M137.15 338.95 L100.15 338.95 271 41.75 462 373.95 445 408.95 269.5 108.75 251 140.9 137.15 338.95" />
+          <g className="penrose-spinner-group">
+            <path fill="url(#penrose-grad-4)" d="M370.6 343.75 L374.2 337.35 Q388.85 309 388.85 274.55 388.85 236.55 370.85 205.95 361.9 190.75 348.55 177.4 313.55 142.3 265.8 137.8 L269.95 134.4 281 125.5 268.65 110.15 263.85 109.7 262.55 109.6 Q323.9 113.2 368.35 157.65 384.4 173.7 395.15 191.95 416.75 228.75 416.75 274.5 416.75 320.7 394.8 357.7 L375.6 362.75 370.65 343.9 370.6 343.75 M251.45 137 L255.75 137.15 251.35 137.1 251.45 137" />
+            <path fill="url(#penrose-grad-5)" d="M370.65 343.9 L366.95 349.8 362.7 355.8 365.7 375.2 385 372.3 376.75 382.45 375.75 383.6 368.35 391.4 Q319.95 439.85 251.45 439.85 L251.3 439.85 Q182.9 439.8 134.6 391.4 118.75 375.6 108.1 357.6 L108.2 357.35 113.2 338.55 132 343.6 132.1 343.8 Q140.95 358.7 154.1 371.85 194.35 412.1 251.3 412.1 L251.35 412.1 Q308.35 412.1 348.55 371.85 361.75 358.7 370.6 343.75 L370.65 343.9" />
+            <path fill="url(#penrose-grad-6)" d="M108.1 357.6 Q86.15 320.65 86.15 274.5 86.15 228.75 107.8 192 118.5 173.7 134.6 157.65 182.9 109.3 251.35 109.25 L265.3 123.2 255.25 133.25 251.45 137 251.35 137.1 Q194.35 137.1 154.1 177.4 140.75 190.75 131.85 205.9 113.8 236.5 113.8 274.55 113.8 304.95 125.25 330.65 L107.25 323.75 100.15 342.15 Q103.7 349.9 108.2 357.35 L108.1 357.6" />
+          </g>
+          <path fill="url(#penrose-grad-7)" d="M364.9 338.95 L385 373.95 295.5 373.95 295.5 338.95 364.9 338.95" />
+          <path fill="url(#penrose-grad-8)" d="M251 140.9 L269.5 108.75 335.15 221.05 307.5 239.15 251 140.95 251 140.9" />
+          <path fill="url(#penrose-grad-9)" d="M100.15 338.95 L141 267.9 168.2 284.95 137.15 338.95 100.15 338.95" />
+          <path fill="url(#penrose-grad-2)" d="M40 373.95 L251 373.95 251 408.95 57 408.95 40 373.95" />
+          <path fill="url(#penrose-grad-3)" d="M163.1 229.45 L270 43.55 269.5 108.75 190.9 245.45 163.1 229.45" />
+          <path fill="url(#penrose-grad-1)" d="M163.1 229.45 L133.05 212.1 232 40 270 40 271 41.75 270 43.55 163.1 229.45 M40 373.95 L60.15 338.95 251 338.95 251 373.95 40 373.95" />
+          <path fill="url(#penrose-grad-3)" d="M342.5 235.15 L343.1 234.65 343.9 236 344.7 237.35 344.8 237.45 343.1 234.6 370.25 214.35 462 373.95 445 408.95 443.5 408.1 342.5 235.15" />
+          <path fill="url(#penrose-grad-2)" d="M343.1 234.65 L343.9 236 344.7 237.35 344.8 237.45 445 408.95 385 373.95 316.35 254.55 343.1 234.65" />
         </g>
-        <path fill="url(#penrose-grad-7)" d="M364.9 338.95 L385 373.95 295.5 373.95 295.5 338.95 364.9 338.95"/>
-        <path fill="url(#penrose-grad-8)" d="M251 140.9 L269.5 108.75 335.15 221.05 307.5 239.15 251 140.95 251 140.9"/>
-        <path fill="url(#penrose-grad-9)" d="M100.15 338.95 L141 267.9 168.2 284.95 137.15 338.95 100.15 338.95"/>
-        <path fill="url(#penrose-grad-2)" d="M40 373.95 L251 373.95 251 408.95 57 408.95 40 373.95"/>
-        <path fill="url(#penrose-grad-3)" d="M163.1 229.45 L270 43.55 269.5 108.75 190.9 245.45 163.1 229.45"/>
-        <path fill="url(#penrose-grad-1)" d="M163.1 229.45 L133.05 212.1 232 40 270 40 271 41.75 270 43.55 163.1 229.45 M40 373.95 L60.15 338.95 251 338.95 251 373.95 40 373.95"/>
-        <path fill="url(#penrose-grad-3)" d="M342.5 235.15 L343.1 234.65 343.9 236 344.7 237.35 344.8 237.45 343.1 234.6 370.25 214.35 462 373.95 445 408.95 443.5 408.1 342.5 235.15"/>
-        <path fill="url(#penrose-grad-2)" d="M343.1 234.65 L343.9 236 344.7 237.35 344.8 237.45 445 408.95 385 373.95 316.35 254.55 343.1 234.65"/>
-      </g>
-    </svg>
+      </svg>
     </>
   );
 }
@@ -623,7 +623,7 @@ export default function AboutPage() {
               <div key={i} style={{ background: '#11151c', borderRadius: '20px', border: '1px solid rgba(255,255,255,0.05)', position: 'relative', overflow: 'hidden', display: 'flex', flexDirection: 'column', transition: 'all 0.3s', boxShadow: 'inset 0 0 15px rgba(0,255,255,0.02)' }} onMouseOver={(e) => { e.currentTarget.style.borderColor = 'rgba(0,255,255,0.3)'; e.currentTarget.style.transform = 'translateY(-3px)'; }} onMouseOut={(e) => { e.currentTarget.style.borderColor = 'rgba(255,255,255,0.05)'; e.currentTarget.style.transform = 'none'; }}>
                 <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '3px', background: 'linear-gradient(90deg, #00cc66, transparent)' }} />
                 <div style={{ height: '220px', background: '#000', width: '100%', overflow: 'hidden' }}>
-                  <img src={pj.image_url || '/images/profile2.png'} alt={pj.title} style={{ width: '100%', height: '100%', objectFit: 'cover', borderBottom: '1px solid rgba(255,255,255,0.05)' }} />
+                  <img src={pj.image_url || '/images/profile2.png'} alt={pj.title} style={{ width: '100%', height: '100%', objectFit: 'cover', borderBottom: '1px solid rgba(255,255,255,0.05)' }} onError={e => { e.currentTarget.onerror = null; e.currentTarget.src = '/images/profile2.png'; }} />
                 </div>
                 <div style={{ padding: '25px', display: 'flex', flexDirection: 'column', flex: 1 }}>
                   <h2 style={{ color: '#fff', fontSize: '22px', marginBottom: '10px', fontFamily: "'Orbitron', sans-serif" }}>{pj.title}</h2>
@@ -632,7 +632,7 @@ export default function AboutPage() {
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 'auto' }}>
                     <button
                       onClick={() => { setSelectedProject(pj); setViewAllProjects(false); setActiveModal('project'); }}
-                      style={{ background: 'transparent', color: '#00cc66', border: '1px solid #00cc66', padding: '8px 25px', borderRadius: '30px', fontSize: '13px', fontWeight: 'bold', cursor: 'pointer', fontFamily: "'Orbitron', sans-serif", transition: 'all 0.3s' }}
+                      style={{ background: 'transparent', color: '#00cc66', border: '1px solid #00cc66', padding: '8px 25px', borderRadius: '30px', fontSize: '13px', fontWeight: 'bold', cursor: 'pointer', fontFamily: "'Orbitron', sans-serif", transition: 'all 0.3s', flexShrink: 0, whiteSpace: 'nowrap' }}
                       onMouseOver={(e) => { e.currentTarget.style.background = '#00cc66'; e.currentTarget.style.color = '#000'; }}
                       onMouseOut={(e) => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = '#00cc66'; }}
                     >
@@ -659,7 +659,7 @@ export default function AboutPage() {
         initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20, transition: { duration: 0.4 } }}
         style={{
           width: '100vw', height: '100vh', background: '#0a0e0e',
-          overflowY: 'auto', overflowX: 'hidden', position: 'relative', cursor: 'none'
+          overflowY: 'auto', overflowX: 'hidden', position: 'relative'
         }}
       >
         {/* Full Page Background TV Noise Textures */}
@@ -750,7 +750,7 @@ export default function AboutPage() {
         <div style={{ display: 'flex', flexDirection: isMobile ? 'column' : 'row', width: '100vw', height: '100vh', position: 'relative' }}>
 
           {/* ── LEFT: Avatar Canvas ── */}
-          <div style={{ flex: isMobile ? 'none' : 1, height: isMobile ? '55vh' : '100%', position: 'relative', borderRight: isMobile ? 'none' : '1px solid rgba(0,255,255,0.12)', cursor: 'none' }} onClick={handleCanvasClick} data-hoverable="true">
+          <div style={{ flex: isMobile ? 'none' : 1, height: isMobile ? '55vh' : '100%', position: 'relative', borderRight: isMobile ? 'none' : '1px solid rgba(0,255,255,0.12)' }} onClick={handleCanvasClick} data-hoverable="true">
             {/* GSAP Scanline */}
             <div ref={scanlineRef} style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '4px', background: 'linear-gradient(to bottom, transparent, rgba(0,255,255,0.8), transparent)', zIndex: 15, pointerEvents: 'none', mixBlendMode: 'overlay', boxShadow: '0 0 10px rgba(0,255,255,0.5)' }} />
 
@@ -847,7 +847,7 @@ export default function AboutPage() {
 
               {/* Description Paragraph */}
               <motion.p variants={staggerItem} style={{ fontFamily: "'VT323',monospace", color: '#00ffff', fontSize: 'clamp(18px, 2vw, 22px)', lineHeight: 1.6, textShadow: '0 0 3px rgba(0,255,255,0.3)', marginBottom: '15px' }}>
-                I'm also an active Red Team member and penetration tester in CTF. I believe strong security comes from mastering both offense and defense. When I'm not coding or hacking, I'm exploring new attack vectors or optimizing.</motion.p>
+                Information Systems student at Horizon University Indonesia focusing on building scalable, high-performance, and secure web applications. Experienced in both frontend and backend development using PHP (Laravel/CI4), JavaScript (React, Node.js, Express), and relational databases (PostgreSQL & MySQL) and Interested in Cybersecurity</motion.p>
 
               <motion.div variants={staggerItem} style={{ height: '1px', background: 'rgba(0,255,255,0.1)', margin: '18px 0' }} />
               <motion.a
@@ -948,7 +948,7 @@ export default function AboutPage() {
                   {/* Banner image or fallback title block */}
                   <div style={{ height: '180px', borderRadius: '15px', marginBottom: '20px', display: 'flex', alignItems: 'center', justifyContent: 'center', border: `1px solid ${accent}22`, overflow: 'hidden', background: pj.image_url ? '#000' : 'linear-gradient(45deg, #000, #1a222c)' }}>
                     {pj.image_url ? (
-                      <img src={pj.image_url} alt={pj.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                      <img src={pj.image_url} alt={pj.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} onError={e => { e.currentTarget.onerror = null; e.currentTarget.src = '/images/profile2.png'; }} />
                     ) : (
                       <p style={{ color: accent, fontSize: 'clamp(18px,2vw,28px)', fontFamily: "'Orbitron', sans-serif", fontWeight: 'bold', textShadow: `0 0 10px ${accent}88`, textAlign: 'center', padding: '0 10px' }}>{pj.title}</p>
                     )}
@@ -994,7 +994,7 @@ export default function AboutPage() {
               style={{
                 position: 'relative', width: '250px', height: '250px',
                 display: 'flex', flexWrap: 'wrap', gap: '10px',
-                justifyContent: 'center', alignContent: 'center', cursor: 'none'
+                justifyContent: 'center', alignContent: 'center'
               }}
             >
               {TECH_ICONS.map((t, idx) => (
@@ -1147,13 +1147,13 @@ export default function AboutPage() {
         {/* === SECTION 6: CONTACT FORM === */}
         <motion.div initial={{ opacity: 0, y: 80 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-100px" }} transition={{ duration: 0.8, ease: "easeOut" }} style={{ minHeight: '60vh', padding: '100px 10%' }}>
           <div style={{ display: 'flex', flexDirection: isMobile ? 'column' : 'row', justifyContent: 'space-between', alignItems: isMobile ? 'center' : 'stretch', gap: '60px' }}>
-            
+
             {/* Left Side: Form Container */}
             <div style={{ flex: 1, maxWidth: '600px', width: '100%' }}>
               <h1 style={{ fontFamily: "'Orbitron', sans-serif", fontSize: 'clamp(32px, 5vw, 64px)', color: '#00ffff', marginBottom: '50px', whiteSpace: 'nowrap' }}>
                 Let us Connect
               </h1>
-              
+
               <input
                 type="email"
                 placeholder="example@anymail.com"
@@ -1177,27 +1177,27 @@ export default function AboutPage() {
                   <p style={{ color: '#fff', fontSize: '14px', margin: 0, fontWeight: 'bold', fontFamily: "'Inter', sans-serif" }}>my personal email.</p>
                   {contactStatus && <p style={{ color: contactStatus.includes('sent') ? '#00ff88' : '#ff4444', fontSize: '13px', marginTop: '10px' }}>{contactStatus}</p>}
                 </div>
-              <button
-                onClick={async () => {
-                  if (!contactForm.email || !contactForm.content) return setContactStatus('Please fill all fields');
-                  try {
-                    await fetch(`${API}/api/messages`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(contactForm) });
-                    setContactStatus('Message sent successfully!');
-                    setContactForm({ email: '', content: '' });
-                    setTimeout(() => setContactStatus(''), 3000);
-                  } catch (e) {
-                    setContactStatus('Failed to send message');
-                  }
-                }}
-                style={{ background: '#fff', color: '#000', borderRadius: '30px', padding: '12px 50px', fontWeight: 'bold', cursor: 'pointer', border: 'none', fontSize: '16px', transition: 'all 0.2s' }}
-                onMouseOver={(e) => e.currentTarget.style.transform = 'scale(1.05)'}
-                onMouseOut={(e) => e.currentTarget.style.transform = 'scale(1)'}
-              >
-              Send Message ⟶
-              </button>
-            </div>
+                <button
+                  onClick={async () => {
+                    if (!contactForm.email || !contactForm.content) return setContactStatus('Please fill all fields');
+                    try {
+                      await fetch(`${API}/api/messages`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(contactForm) });
+                      setContactStatus('Message sent successfully!');
+                      setContactForm({ email: '', content: '' });
+                      setTimeout(() => setContactStatus(''), 3000);
+                    } catch (e) {
+                      setContactStatus('Failed to send message');
+                    }
+                  }}
+                  style={{ background: '#fff', color: '#000', borderRadius: '30px', padding: '12px 50px', fontWeight: 'bold', cursor: 'pointer', border: 'none', fontSize: '16px', transition: 'all 0.2s' }}
+                  onMouseOver={(e) => e.currentTarget.style.transform = 'scale(1.05)'}
+                  onMouseOut={(e) => e.currentTarget.style.transform = 'scale(1)'}
+                >
+                  Send Message ⟶
+                </button>
+              </div>
             </div> {/* Closing Left Side Form Container */}
-            
+
             {/* Right Side: Triangle SVG (Hidden on Mobile) */}
             {!isMobile && (
               <div style={{ flex: 1, display: 'flex', justifyContent: 'center', alignItems: 'center' }}>

@@ -6,6 +6,7 @@ import dotenv from 'dotenv';
 import multer from 'multer';
 import { v2 as cloudinary } from 'cloudinary';
 import { Readable } from 'stream';
+import { randomUUID } from 'node:crypto';
 import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
@@ -88,14 +89,21 @@ function uploadToCloudinary(buffer, mimetype) {
 }
 
 // ── MULTER CONFIG (memory storage — file dikirim ke Cloudinary) ──
+const allowedExtensionsByMime = {
+  'image/jpeg': ['.jpg', '.jpeg'],
+  'image/png': ['.png'],
+  'image/gif': ['.gif'],
+  'image/webp': ['.webp'],
+  'application/pdf': ['.pdf'],
+};
+
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 5 * 1024 * 1024 }, // 5MB limit
   fileFilter: (req, file, cb) => {
-    const allowed = /jpeg|jpg|png|gif|webp|pdf/;
-    const ext  = allowed.test(path.extname(file.originalname).toLowerCase());
-    const mime = allowed.test(file.mimetype);
-    if (ext && mime) cb(null, true);
+    const allowedExtensions = allowedExtensionsByMime[file.mimetype];
+    const extension = path.extname(file.originalname).toLowerCase();
+    if (allowedExtensions && allowedExtensions.includes(extension)) cb(null, true);
     else cb(new Error('Only images and PDFs allowed'));
   }
 });
@@ -108,6 +116,7 @@ app.use((req, res, next) => {
   next();
 });
 app.use('/images', express.static(path.join(__dirname, 'public', 'images')));
+app.use('/uploads', express.static(path.join(__dirname, 'public', 'uploads')));
 
 // Sajikan file statis dari folder 'dist' (hasil build Vite)
 app.use(express.static(path.join(__dirname, 'dist')));
@@ -278,14 +287,32 @@ app.post('/api/breach', async (req, res) => {
   }
 });
 
-// ── FILE UPLOAD API (Cloudinary) ─────────────────────────────
+// ── FILE UPLOAD API (Cloudinary or local project folder) ──────
 app.post('/api/upload', upload.single('file'), async (req, res) => {
   if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
 
-  // Early check: Cloudinary not configured
+  const storage = req.body.storage || 'cloudinary';
+  if (storage === 'local') {
+    try {
+      const extension = path.extname(req.file.originalname).toLowerCase();
+      const filename = `${randomUUID()}${extension}`;
+      const uploadDir = path.join(__dirname, 'public', 'uploads');
+      await fs.promises.mkdir(uploadDir, { recursive: true });
+      await fs.promises.writeFile(path.join(uploadDir, filename), req.file.buffer, { flag: 'wx' });
+      return res.json({ url: `/uploads/${filename}`, filename, storage: 'local' });
+    } catch (err) {
+      console.error('[LOCAL_UPLOAD_ERROR]', err.message);
+      return res.status(500).json({ error: 'Gagal menyimpan file secara lokal.' });
+    }
+  }
+
+  if (storage !== 'cloudinary') {
+    return res.status(400).json({ error: 'Pilihan penyimpanan tidak valid.' });
+  }
+
   if (!isCloudinaryConfigured) {
     console.warn('[UPLOAD] Cloudinary not configured — rejecting upload request');
-    return res.status(500).json({
+    return res.status(503).json({
       error: 'Cloudinary belum dikonfigurasi. Set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, dan CLOUDINARY_API_SECRET di Railway Environment Variables.',
       code: 'CLOUDINARY_NOT_CONFIGURED'
     });

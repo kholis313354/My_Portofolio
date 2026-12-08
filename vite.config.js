@@ -7,6 +7,7 @@ export default defineConfig({
   server: {
     proxy: {
       '/api': 'http://localhost:5000',
+      '/uploads': 'http://localhost:5000',
       '/v1/kernel-access/login': 'http://localhost:5000',
       '/v1/kernel-access/logs': 'http://localhost:5000',
     },

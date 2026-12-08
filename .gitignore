@@ -2,8 +2,6 @@ node_modules/
 dist/
 .env
 *.env
-public/uploads/
-
 # Large 3D model files - hanya exclude file >50MB spesifik
 public/models/kholis1.glb
 public/models/Untitled.blend1

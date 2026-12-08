@@ -40,6 +40,7 @@ function Field({ label, name, value, onChange, type = 'text', placeholder = '' }
 function FileField({ label, onUpload, currentUrl }) {
   const [loading, setLoading] = useState(false);
   const [showManualInput, setShowManualInput] = useState(false);
+  const [storageMode, setStorageMode] = useState('local');
   const [manualUrl, setManualUrl] = useState('');
   const [uploadError, setUploadError] = useState('');
   const inputId = React.useRef(`file-upload-${Math.random().toString(36).slice(2)}`).current;
@@ -50,18 +51,19 @@ function FileField({ label, onUpload, currentUrl }) {
     setLoading(true);
     setUploadError('');
     const formData = new FormData();
+    formData.append('storage', storageMode);
     formData.append('file', file);
     try {
       const { data } = await axios.post(`${API}/api/upload`, formData);
       onUpload(data.url);
       setShowManualInput(false);
     } catch (err) {
-      const isCloudinaryErr = err?.response?.status === 500;
-      const msg = isCloudinaryErr
-        ? 'Cloudinary belum dikonfigurasi di server. Gunakan URL manual sebagai alternatif.'
+      const isCloudinaryUnavailable = err?.response?.data?.code === 'CLOUDINARY_NOT_CONFIGURED';
+      const msg = isCloudinaryUnavailable
+        ? 'Cloudinary belum dikonfigurasi. Pilih penyimpanan lokal atau atur kredensial Cloudinary.'
         : 'Upload gagal: ' + (err?.response?.data?.error || err.message);
       setUploadError(msg);
-      if (isCloudinaryErr) setShowManualInput(true);
+      if (isCloudinaryUnavailable) setShowManualInput(true);
     } finally { setLoading(false); }
   };
 
@@ -78,6 +80,23 @@ function FileField({ label, onUpload, currentUrl }) {
     <div className="mb-5">
       {label ? <label className="block text-[10px] font-bold mb-2 uppercase tracking-[0.15em]" style={{ color: 'rgba(255,255,255,0.4)' }}>{label}</label> : null}
       <div className="rounded-xl overflow-hidden" style={{ background: 'rgba(0,0,0,0.3)', border: `1px solid ${uploadError ? 'rgba(230,57,70,0.4)' : 'rgba(255,255,255,0.08)'}` }}>
+        <div className="flex items-center gap-2 px-4 pt-4">
+          <button type="button" onClick={() => { setStorageMode('cloudinary'); setUploadError(''); }}
+            className="px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all"
+            style={{ background: storageMode === 'cloudinary' ? 'rgba(0,180,216,0.16)' : 'rgba(255,255,255,0.04)', color: storageMode === 'cloudinary' ? '#00b4d8' : 'rgba(255,255,255,0.45)', border: '1px solid rgba(0,180,216,0.2)' }}>
+            ☁️ CLOUDINARY
+          </button>
+          <button type="button" onClick={() => { setStorageMode('local'); setUploadError(''); }}
+            className="px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all"
+            style={{ background: storageMode === 'local' ? 'rgba(0,180,216,0.16)' : 'rgba(255,255,255,0.04)', color: storageMode === 'local' ? '#00b4d8' : 'rgba(255,255,255,0.45)', border: '1px solid rgba(0,180,216,0.2)' }}>
+            💾 FOLDER PROJECT
+          </button>
+        </div>
+        <p className="px-4 pt-2 text-[10px] leading-relaxed" style={{ color: 'rgba(255,255,255,0.42)' }}>
+          {storageMode === 'cloudinary'
+            ? 'File disimpan di Cloudinary. Perlu kredensial Cloudinary pada environment server.'
+            : 'File disimpan di public/uploads. Agar masuk GitHub, commit dan push file tersebut; penyimpanan lokal di Render tidak permanen.'}
+        </p>
         <div className="flex items-center gap-4 p-4">
           {currentUrl ? (
             <div className="w-12 h-12 rounded-lg overflow-hidden border border-white/10 flex-shrink-0">

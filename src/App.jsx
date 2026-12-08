@@ -5,7 +5,6 @@ import AboutPage from './AboutPage';
 import AdminDashboard from './AdminDashboard';
 import ParrotBoot from './ParrotBoot';
 import ParrotDesktop from './ParrotDesktop';
-import CyberCursor from './components/CyberCursor';
 import ParrotLoginPage from './ParrotLoginPage';
 
 // ── ErrorBoundary: mencegah blank screen ketika komponen 3D crash ──
@@ -73,8 +72,7 @@ export default function App() {
 
   if (path === '/v1/kernel-access' || path === '/v1/kernel-access/') {
     return (
-      <div style={{ cursor: 'none' }}>
-        <CyberCursor />
+      <div>
         {!adminAuthed
           ? <ParrotLoginPage onSuccess={handleAdminSuccess} />
           : <AdminDashboard onLogout={handleAdminLogout} />
@@ -84,8 +82,7 @@ export default function App() {
   }
 
   return (
-    <div className="w-screen h-screen overflow-hidden bg-[#050505]" style={{ fontFamily: "'VT323', monospace", cursor: 'none' }}>
-      <CyberCursor />
+    <div className="w-screen h-screen overflow-hidden bg-[#050505]" style={{ fontFamily: "'VT323', monospace" }}>
       {page === 0 && <ParrotBoot setPage={setPage} />}
       {page === 1 && <ParrotDesktop setPage={setPage} />}
       {page === 2 && <SplashScreen onComplete={() => setPage(3)} />}
