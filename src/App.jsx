@@ -1,11 +1,31 @@
 import React, { useState } from 'react';
-import SplashScreen from './SplashScreen';
-import TerminalPage from './TerminalPage';
-import AboutPage from './AboutPage';
-import AdminDashboard from './AdminDashboard';
 import ParrotBoot from './ParrotBoot';
-import ParrotDesktop from './ParrotDesktop';
 import ParrotLoginPage from './ParrotLoginPage';
+
+const SplashScreen = React.lazy(() => import('./SplashScreen'));
+const TerminalPage = React.lazy(() => import('./TerminalPage'));
+const AboutPage = React.lazy(() => import('./AboutPage'));
+const AdminDashboard = React.lazy(() => import('./AdminDashboard'));
+const ParrotDesktop = React.lazy(() => import('./ParrotDesktop'));
+
+function PageLoadingFallback() {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="flex h-screen w-screen flex-col items-center justify-center gap-5 bg-[#050505] font-mono text-cyan-300"
+    >
+      <div className="relative flex h-16 w-16 items-center justify-center">
+        <span className="absolute inset-0 animate-spin rounded-full border border-cyan-300/20 border-t-cyan-300" />
+        <span className="text-xl text-cyan-100">K</span>
+      </div>
+      <div className="text-lg tracking-[0.2em]">[ LOADING... ]</div>
+      <div className="text-sm tracking-wider text-cyan-100/50">
+        Preparing your profile
+      </div>
+    </div>
+  );
+}
 
 // ── ErrorBoundary: mencegah blank screen ketika komponen 3D crash ──
 class ErrorBoundary extends React.Component {
@@ -73,25 +93,31 @@ export default function App() {
   if (path === '/v1/kernel-access' || path === '/v1/kernel-access/') {
     return (
       <div>
-        {!adminAuthed
-          ? <ParrotLoginPage onSuccess={handleAdminSuccess} />
-          : <AdminDashboard onLogout={handleAdminLogout} />
-        }
+        <React.Suspense fallback={null}>
+          {!adminAuthed
+            ? <ParrotLoginPage onSuccess={handleAdminSuccess} />
+            : <AdminDashboard onLogout={handleAdminLogout} />
+          }
+        </React.Suspense>
       </div>
     );
   }
 
   return (
     <div className="w-screen h-screen overflow-hidden bg-[#050505]" style={{ fontFamily: "'VT323', monospace" }}>
-      {page === 0 && <ParrotBoot setPage={setPage} />}
-      {page === 1 && <ParrotDesktop setPage={setPage} />}
-      {page === 2 && <SplashScreen onComplete={() => setPage(3)} />}
-      {page === 3 && <TerminalPage onAccessGranted={() => setPage(4)} />}
-      {page === 4 && (
-        <ErrorBoundary>
-          <AboutPage />
-        </ErrorBoundary>
-      )}
+      <ErrorBoundary>
+        <React.Suspense fallback={null}>
+          {page === 0 && <ParrotBoot setPage={setPage} />}
+          {page === 1 && <ParrotDesktop setPage={setPage} />}
+          {page === 2 && <SplashScreen onComplete={() => setPage(3)} />}
+          {page === 3 && <TerminalPage onAccessGranted={() => setPage(4)} />}
+          {page === 4 && (
+            <React.Suspense fallback={<PageLoadingFallback />}>
+              <AboutPage />
+            </React.Suspense>
+          )}
+        </React.Suspense>
+      </ErrorBoundary>
     </div>
   );
 }

@@ -1,15 +1,16 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import ParrotAppMenu, { SimpleMenu, PLACES, SYSTEM } from "./ParrotAppMenu";
-import OsintTerminal from "./OsintTerminal";
-import FirefoxWindow from "./FirefoxWindow";
-import TryHackMeWindow from "./TryHackMeWindow";
-import HackTheBoxWindow from "./HackTheBoxWindow";
-import TerminalPage from "./TerminalPage";
-import FilesWindow from "./FilesWindow";
 import ParrotSystemTray from "./ParrotSystemTray";
-import NotepadWindow from "./NotepadWindow";
 import useWindowManager from "./useWindowManager";
-import ParrotWallpaper from "./ParrotWallpaper";
+
+const OsintTerminal = React.lazy(() => import("./OsintTerminal"));
+const FirefoxWindow = React.lazy(() => import("./FirefoxWindow"));
+const TryHackMeWindow = React.lazy(() => import("./TryHackMeWindow"));
+const HackTheBoxWindow = React.lazy(() => import("./HackTheBoxWindow"));
+const TerminalPage = React.lazy(() => import("./TerminalPage"));
+const FilesWindow = React.lazy(() => import("./FilesWindow"));
+const NotepadWindow = React.lazy(() => import("./NotepadWindow"));
+const ParrotWallpaper = React.lazy(() => import("./ParrotWallpaper"));
 
 const MINIMIZED_APPS = [
   { id: "notepad", title: "README.md - Notepad", glyph: "N" },
@@ -335,7 +336,9 @@ export default function ParrotDesktop({ setPage }) {
       {/* Main Desktop Space */}
       <div ref={desktopRef} className="relative flex-grow h-full w-full">
         {/* Real Wallpaper Image */}
-        <ParrotWallpaper />
+        <React.Suspense fallback={<div className="pointer-events-none absolute inset-0 z-0 bg-[#010405]" />}>
+          <ParrotWallpaper />
+        </React.Suspense>
         {desktopBrightness < 100 && (
           <div
             className="absolute inset-0 z-40 bg-black pointer-events-none"
@@ -429,12 +432,16 @@ export default function ParrotDesktop({ setPage }) {
 
         <div className={showDesktopWindows ? "desktop-windows-hidden" : ""}>
           {windowManager.windows.notepad.open && (
-            <NotepadWindow manager={windowManager} />
+            <React.Suspense fallback={null}>
+              <NotepadWindow manager={windowManager} />
+            </React.Suspense>
           )}
 
           {/* OSINT Terminal Window Modal */}
           {windowManager.windows.osint.open && (
-            <OsintTerminal manager={windowManager} />
+            <React.Suspense fallback={null}>
+              <OsintTerminal manager={windowManager} />
+            </React.Suspense>
           )}
 
           {/* Notification toast (MATE notification daemon style) */}
@@ -461,42 +468,52 @@ export default function ParrotDesktop({ setPage }) {
           )}
 
           {windowManager.windows.terminal.open && (
-            <TerminalPage
-              manager={windowManager}
-              restoreCount={windowManager.windows.terminal.restoreCount}
-              onAccessGranted={() => setPage(4)}
-            />
+            <React.Suspense fallback={null}>
+              <TerminalPage
+                manager={windowManager}
+                restoreCount={windowManager.windows.terminal.restoreCount}
+                onAccessGranted={() => setPage(4)}
+              />
+            </React.Suspense>
           )}
 
           {windowManager.windows.tryhackme.open && (
-            <TryHackMeWindow manager={windowManager} />
+            <React.Suspense fallback={null}>
+              <TryHackMeWindow manager={windowManager} />
+            </React.Suspense>
           )}
           {windowManager.windows.hackthebox.open && (
-            <HackTheBoxWindow manager={windowManager} />
+            <React.Suspense fallback={null}>
+              <HackTheBoxWindow manager={windowManager} />
+            </React.Suspense>
           )}
           {windowManager.windows.files.open && (
-            <FilesWindow manager={windowManager} />
+            <React.Suspense fallback={null}>
+              <FilesWindow manager={windowManager} />
+            </React.Suspense>
           )}
 
           {/* Firefox ESR GeoLocation Modal */}
           {windowManager.windows.firefox.open && (
-            <FirefoxWindow
-              manager={windowManager}
-              showFirefox={windowManager.windows.firefox.open}
-              restoreCount={windowManager.windows.firefox.restoreCount}
-              onClose={() => {
-                windowManager.closeWindow("firefox");
-                setUserLocation(null);
-                setLocationLoading(true);
-                setLocationError(null);
-              }}
-              userLocation={userLocation}
-              setUserLocation={setUserLocation}
-              locationLoading={locationLoading}
-              setLocationLoading={setLocationLoading}
-              locationError={locationError}
-              setLocationError={setLocationError}
-            />
+            <React.Suspense fallback={null}>
+              <FirefoxWindow
+                manager={windowManager}
+                showFirefox={windowManager.windows.firefox.open}
+                restoreCount={windowManager.windows.firefox.restoreCount}
+                onClose={() => {
+                  windowManager.closeWindow("firefox");
+                  setUserLocation(null);
+                  setLocationLoading(true);
+                  setLocationError(null);
+                }}
+                userLocation={userLocation}
+                setUserLocation={setUserLocation}
+                locationLoading={locationLoading}
+                setLocationLoading={setLocationLoading}
+                locationError={locationError}
+                setLocationError={setLocationError}
+              />
+            </React.Suspense>
           )}
         </div>
       </div>
