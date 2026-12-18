@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
+import WindowFrame from "./WindowFrame";
 
 class MapErrorBoundary extends React.Component {
   constructor(props) {
@@ -48,14 +49,15 @@ const cyberIcon = L.divIcon({
     border: 2px solid #ff6688;
     border-radius: 50%;
     box-shadow: 0 0 12px #ff2244, 0 0 24px #ff224466;
-    animation: pulse 1.5s infinite;
+    animation: firefoxMapPulse 1.5s infinite;
   "></div>`,
   iconSize: [20, 20],
   iconAnchor: [10, 10]
 });
 
-function LeafletNativeMap({ lat, lng, accuracy, timestamp }) {
+function LeafletNativeMap({ lat, lng, accuracy, timestamp, restoreCount }) {
   const mapRef = useRef(null);
+  const leafletMapRef = useRef(null);
 
   useEffect(() => {
     if (!mapRef.current) return;
@@ -86,58 +88,47 @@ function LeafletNativeMap({ lat, lng, accuracy, timestamp }) {
       .bindPopup(`<div style="font-family: monospace; font-size: 12px;"><strong>📍 YOUR LOCATION</strong><br/>Lat: ${(lat || 0).toFixed(6)}<br/>Lng: ${(lng || 0).toFixed(6)}<br/>Accuracy: &plusmn;${Math.round(accuracy || 0)}m<br/>Time: ${timestamp}</div>`)
       .addTo(map);
 
+    leafletMapRef.current = map;
+    const resizeObserver = new ResizeObserver(() => map.invalidateSize());
+    resizeObserver.observe(mapRef.current);
+    const animationFrame = window.requestAnimationFrame(() => map.invalidateSize());
+
     return () => {
+      window.cancelAnimationFrame(animationFrame);
+      resizeObserver.disconnect();
+      leafletMapRef.current = null;
       map.remove();
     };
   }, [lat, lng, accuracy, timestamp]);
+
+  useEffect(() => {
+    if (!restoreCount) return undefined;
+    const animationFrame = window.requestAnimationFrame(() => {
+      leafletMapRef.current?.invalidateSize();
+    });
+    return () => window.cancelAnimationFrame(animationFrame);
+  }, [restoreCount]);
 
   return <div ref={mapRef} style={{ width: '100%', height: '100%', zIndex: 1 }} />;
 }
 
 export default function FirefoxWindow({
-  onClose,
   userLocation,
   setUserLocation,
   locationLoading,
   setLocationLoading,
   locationError,
   setLocationError,
-  showFirefox
+  showFirefox,
+  restoreCount,
+  manager,
+  onClose,
 }) {
-  const [pos, setPos] = useState({ x: 0, y: 0 });
-  const [isDragging, setIsDragging] = useState(false);
-  const dragStart = useRef({ x: 0, y: 0 });
-
-  // Terminal drag logic
-  const handleMouseDown = (e) => {
-    setIsDragging(true);
-    dragStart.current = { x: e.clientX - pos.x, y: e.clientY - pos.y };
-  };
-
-  useEffect(() => {
-    const handleMouseMove = (e) => {
-      if (!isDragging) return;
-      setPos({
-        x: e.clientX - dragStart.current.x,
-        y: e.clientY - dragStart.current.y
-      });
-    };
-    const handleMouseUp = () => setIsDragging(false);
-
-    if (isDragging) {
-      window.addEventListener('mousemove', handleMouseMove);
-      window.addEventListener('mouseup', handleMouseUp);
-    }
-    return () => {
-      window.removeEventListener('mousemove', handleMouseMove);
-      window.removeEventListener('mouseup', handleMouseUp);
-    };
-  }, [isDragging, pos]);
-
   // Geolocation logic
   useEffect(() => {
     if (!showFirefox) return;
 
+    let watchId = null;
     const timer = setTimeout(() => {
       if (!navigator.geolocation) {
         setLocationError("Geolocation not supported");
@@ -145,7 +136,7 @@ export default function FirefoxWindow({
       }
 
       // Force high accuracy, no cache
-      const watchId = navigator.geolocation.watchPosition(
+      watchId = navigator.geolocation.watchPosition(
         (position) => {
           const { latitude: lat, longitude: lon } = position.coords;
           setUserLocation({
@@ -160,6 +151,7 @@ export default function FirefoxWindow({
 
           setLocationLoading(false);
           navigator.geolocation.clearWatch(watchId);
+          watchId = null;
         },
         (error) => {
           console.error(error);
@@ -172,39 +164,47 @@ export default function FirefoxWindow({
           maximumAge: 0  // Force fresh location, no cache
         }
       );
-
-      return () => navigator.geolocation.clearWatch(watchId);
     }, 1500);
 
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+    };
   }, [showFirefox, setLocationError, setLocationLoading, setUserLocation]);
 
   if (!showFirefox) return null;
 
   return (
-    <div
-      className="fixed z-[9998] flex flex-col rounded-t-[8px] overflow-hidden"
-      style={{
-        width: 720, height: 500, maxWidth: '95vw',
-        top: `calc(50% + ${pos.y}px)`, left: `calc(50% + ${pos.x}px)`,
-        transform: 'translate(-50%, -50%)',
-        boxShadow: '0 20px 60px rgba(0,0,0,0.8)',
-        animation: 'firefoxScaleIn 0.3s ease-out forwards',
-        backgroundColor: '#ffffff'
-      }}
+    <WindowFrame
+      id="firefox"
+      title="Mozilla Firefox ESR"
+      manager={manager}
+      onClose={onClose}
+      frameClassName="rounded-t-[8px]"
+      frameStyle={{ borderRadius: '8px 8px 0 0', boxShadow: '0 20px 60px rgba(0,0,0,0.8)', backgroundColor: '#ffffff' }}
+      titleBarClassName="flex h-[36px] shrink-0 items-center justify-between overflow-hidden border-b border-[#1a1a1a]"
+      titleBarStyle={{ background: 'linear-gradient(to bottom, #3a3a3a, #2d2d2d)' }}
+      controlsClassName="flex h-full shrink-0"
+      buttonClassName="flex h-full items-center justify-center text-gray-400 transition-colors hover:bg-white/10"
+      buttonWidth={45}
+      titleContent={
+        <div className="flex min-w-0 items-center pl-[16px]">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+            <circle cx="8" cy="8" r="6" fill="#0060df" />
+            <path d="M8 2 C10 3, 13 5, 13 8 C13 11, 10 13, 8 14 C9 12, 10 10, 9 8 C11 7, 11 5, 8 2Z" fill="#ff9500" opacity="0.9" />
+            <path d="M8 2 C6 3, 3 5, 3 8 C3 11, 6 13, 8 14 C7 12, 6 10, 7 8 C5 7, 5 5, 8 2Z" fill="#ff4000" opacity="0.8" />
+          </svg>
+          <span className="ml-[8px] truncate text-[13px] text-[#e0e0e0]">
+            Mozilla Firefox ESR
+          </span>
+        </div>
+      }
     >
+      <div className="flex h-full min-h-0 flex-col bg-white">
       <style>{`
-        @keyframes firefoxScaleIn {
-          from { transform: translate(-50%, -50%) scale(0.95); opacity: 0; }
-          to { transform: translate(-50%, -50%) scale(1); opacity: 1; }
-        }
-        @keyframes pulse {
+        @keyframes firefoxMapPulse {
           0%, 100% { transform: scale(1); opacity: 1; }
           50% { transform: scale(1.4); opacity: 0.7; }
-        }
-        @keyframes blink {
-          0%, 100% { opacity: 1; }
-          50% { opacity: 0; }
         }
         /* Fix Leaflet z-index inside fixed container */
         .leaflet-container {
@@ -217,36 +217,6 @@ export default function FirefoxWindow({
           z-index: 2 !important;
         }
       `}</style>
-
-      {/* Title Bar */}
-      <div
-        className="h-[36px] cursor-move flex items-center justify-between select-none overflow-hidden"
-        style={{ background: 'linear-gradient(to bottom, #3a3a3a, #2d2d2d)', borderBottom: '1px solid #1a1a1a' }}
-        onMouseDown={handleMouseDown}
-      >
-        <div className="flex items-center pl-[16px]">
-          <div className="flex items-center justify-center">
-            <svg viewBox="0 0 16 16" width="16" height="16">
-              <circle cx="8" cy="8" r="6" fill="#0060df" />
-              <path d="M8 2 C10 3, 13 5, 13 8 C13 11, 10 13, 8 14 C9 12, 10 10, 9 8 C11 7, 11 5, 8 2Z" fill="#ff9500" opacity="0.9" />
-              <path d="M8 2 C6 3, 3 5, 3 8 C3 11, 6 13, 8 14 C7 12, 6 10, 7 8 C5 7, 5 5, 8 2Z" fill="#ff4000" opacity="0.8" />
-            </svg>
-          </div>
-          <span className="text-[#e0e0e0] text-[13px] ml-[8px]">Mozilla Firefox ESR</span>
-        </div>
-
-        <div className="flex h-full">
-          <button className="w-[45px] h-full flex items-center justify-center hover:bg-white/10 text-gray-400 transition-colors">
-            <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M19 13H5v-2h14v2z" /></svg>
-          </button>
-          <button className="w-[45px] h-full flex items-center justify-center hover:bg-white/10 text-gray-400 transition-colors">
-            <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="3" y="3" width="18" height="18" /></svg>
-          </button>
-          <button onClick={onClose} className="w-[45px] h-full flex items-center justify-center hover:bg-[#e81123] hover:text-white text-gray-400 transition-colors">
-            <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" /></svg>
-          </button>
-        </div>
-      </div>
 
       {/* Tab Bar */}
       <div className="h-[32px] bg-[#2b2b2b] flex items-end px-[8px]" style={{ borderBottom: '1px solid #111' }}>
@@ -286,7 +256,7 @@ export default function FirefoxWindow({
       </div>
 
       {/* Browser Content Area */}
-      <div className="flex-1 bg-white relative">
+      <div className="relative min-h-0 flex-1 bg-white">
         {locationLoading && !locationError && (
           <div className="absolute inset-0 flex flex-col items-center justify-center bg-white z-[999]">
             <svg viewBox="0 0 16 16" width="48" height="48" className="mb-[16px] animate-pulse">
@@ -359,6 +329,7 @@ export default function FirefoxWindow({
                 lng={userLocation.lng || 0}
                 accuracy={userLocation.accuracy || 0}
                 timestamp={userLocation.timestamp}
+                restoreCount={restoreCount}
               />
 
               {/* Bottom status bar */}
@@ -370,7 +341,7 @@ export default function FirefoxWindow({
                 display: 'flex', justifyContent: 'space-between', pointerEvents: 'none'
               }}>
                 <span>🌐 OpenStreetMap • Leaflet</span>
-                <span style={{ color: '#ff4444', animation: 'blink 1s infinite' }}>
+                <span style={{ color: '#ff4444', animation: 'parrotWindowBlink 1s infinite' }}>
                   ● LIVE TRACKING ACTIVE
                 </span>
                 <span>{userLocation.timestamp}</span>
@@ -380,6 +351,7 @@ export default function FirefoxWindow({
         )}
       </div>
 
-    </div>
+      </div>
+    </WindowFrame>
   );
 }

@@ -29,9 +29,9 @@ class ErrorBoundary extends React.Component {
           fontFamily: "'VT323', monospace", fontSize: '24px'
         }}>
           <div style={{ marginBottom: '20px', fontSize: '40px' }}>⚠</div>
-          <div>SYSTEM_ERROR: 3D_MODULE_FAILED_TO_LOAD</div>
+          <div>SYSTEM_ERROR: APPLICATION_RENDER_FAILED</div>
           <div style={{ fontSize: '16px', color: 'rgba(0,243,255,0.5)', marginTop: '10px' }}>
-            Model files not found in production environment
+            {this.state.error?.message || 'Check the browser console for details.'}
           </div>
           <button
             onClick={() => this.setState({ hasError: false })}

@@ -1,324 +1,666 @@
-import React, { useState, useEffect, useRef } from 'react';
-import axios from 'axios';
+import React, { useState, useEffect, useRef } from "react";
+import axios from "axios";
+import WindowFrame from "./WindowFrame";
 
-const BOOT_LINES_DESKTOP = [
-  { text: "kholis@cyber:~$ mr.key --quiz", color: "#00f3ff" },
-  { text: "", color: "#aaa" },
-  { text: "  ███╗   ███╗██████╗     ██╗  ██╗███████╗██╗   ██╗", color: "#00f3ff" },
-  { text: "  ████╗ ████║██╔══██╗    ██║ ██╔╝██╔════╝╚██╗ ██╔╝", color: "#00f3ff" },
-  { text: "  ██╔████╔██║██████╔╝    █████╔╝ █████╗   ╚████╔╝ ", color: "#7000ff" },
-  { text: "  ██║╚██╔╝██║██╔══██╗    ██╔═██╗ ██╔══╝    ╚██╔╝  ", color: "#7000ff" },
-  { text: "  ██║ ╚═╝ ██║██║  ██║    ██║  ██╗███████╗   ██║   ", color: "#00f3ff" },
-  { text: "  ╚═╝     ╚═╝╚═╝  ╚═╝ █  ╚═╝  ╚═╝╚══════╝   ╚═╝   ", color: "#00f3ff" },
-  { text: "", color: "#aaa" },
-  { text: "  [ Mr.Key - Quiz ] v1.0 :: Identity Verification System", color: "#ffaa00" },
-  { text: "  ─────────────────────────────────────────────────────", color: "#2a2a2a" },
-  { text: "", color: "#aaa" },
-  { text: "  [*] Target  : ACCESS CONTROL GATEWAY", color: "#888" },
-  { text: "  [*] Status  : LOCKED — Solve challenges to override", color: "#ff4444" },
-  { text: "  [*] Mode    : INTERACTIVE QUIZ", color: "#888" },
-  { text: "  ─────────────────────────────────────────────────────", color: "#2a2a2a" },
+const HOST = "parrot";
+const C = {
+  text: "#d3d7cf",
+  green: "#19e319",
+  cyan: "#2fd6e8",
+  red: "#ef2929",
+  yellow: "#fce94f",
+  blue: "#729fcf",
+  dim: "#888a85",
+};
+
+// Spesifikasi sesuai screenshot neofetch
+const SPECS = [
+  ["OS", "Parrot Security 6.3 (lorikeet) aarch64"],
+  ["Host", "Raspberry Pi Compute Module 5 Rev 1.0"],
+  ["Kernel", "6.12.16-v8-16k+"],
+  ["Uptime", "14 mins"],
+  ["Packages", "1847 (dpkg)"],
+  ["Shell", "bash 5.2.15"],
+  ["Resolution", "1280x720"],
+  ["DE", "MATE 1.26.0"],
+  ["WM", "Metacity (Marco)"],
+  ["Theme", "ARK-Dark [GTK2/3]"],
+  ["Icons", "ara [GTK2/3]"],
+  ["Terminal", "mate-terminal"],
+  ["Terminal Font", "Monospace 13"],
+  ["CPU", "(4) @ 2.400GHz"],
+  ["Memory", "705MiB / 4044MiB"],
 ];
 
-const BOOT_LINES_MOBILE = [
-  { text: "kholis@cyber:~$ mrkey --quiz", color: "#00f3ff" },
-  { text: "", color: "#aaa" },
-  { text: "  ╔══════════════════════════════╗", color: "#00f3ff" },
-  { text: "  ║   MR.KEY — QUIZ  v1.0       ║", color: "#00f3ff" },
-  { text: "  ║   Identity Verification Sys ║", color: "#7000ff" },
-  { text: "  ╚══════════════════════════════╝", color: "#00f3ff" },
-  { text: "", color: "#aaa" },
-  { text: "  [*] Target  : ACCESS CONTROL GATEWAY", color: "#888" },
-  { text: "  [*] Status  : LOCKED", color: "#ff4444" },
-  { text: "  [*] Mode    : INTERACTIVE QUIZ", color: "#888" },
-  { text: "  ──────────────────────────────────", color: "#2a2a2a" },
+const PALETTE = [
+  [
+    "#2e3436",
+    "#cc0000",
+    "#4e9a06",
+    "#c4a000",
+    "#3465a4",
+    "#75507b",
+    "#06989a",
+    "#d3d7cf",
+  ],
+  [
+    "#555753",
+    "#ef2929",
+    "#8ae234",
+    "#fce94f",
+    "#729fcf",
+    "#ad7fa8",
+    "#34e2e2",
+    "#eeeeec",
+  ],
 ];
 
-const QUESTIONS = [
-  {
-    q: 'Q1. [Pengetahuan Dasar] Untuk menghidupkan komputer, tombol mana yang biasanya harus Anda tekan?',
-    opts: ["  [A] Tombol Delete", "  [B] Tombol Escape", "  [C] Tombol Power", "  [D] Tombol Spasi"],
-    answer: "C",
-  },
-  {
-    q: 'Q2. [Logika Warna] Dalam lampu lalu lintas, warna apa yang menandakan kendaraan harus BERHENTI?',
-    opts: ["  [A] Hijau", "  [B] Kuning", "  [C] Merah", "  [D] Biru Neon"],
-    answer: "C",
-  },
-  {
-    q: 'Q3. [Logika Umum] Untuk melihat pantulan wajah Anda sendiri, benda apa yang Anda gunakan?',
-    opts: ["  [A] Jendela", "  [B] Pintu", "  [C] Cermin", "  [D] Tembok"],
-    answer: "C",
-  }
+const BIRD = [
+  "  `:oho/-`",
+  "`mMMMMMMMMMMMNmmdhy-",
+  " dMMMMMMMMMMMMMMMMMMs`",
+  " +MMsohNMMMMMMMMMMMMMm/",
+  " .My   .+dMMMMMMMMMMMMMh.",
+  "  +       :NMMMMMMMMMMMMNo",
+  "           `yMMMMMMMMMMMMMm:",
+  "             /NMMMMMMMMMMMMMy`",
+  "              .hMMMMMMMMMMMMMN+",
+  "                  ``-NMMMMMMMMMd-",
+  "                     /MMMMMMMMMMMs`",
+  "                      mMMMMMMMsyNMN/",
+  "                      +MMMMMMMo  :sNh.",
+  "                      `NMMMMMMm     -o/",
+  "                       oMMMMMMM.",
+  "                       `NMMMMMM+",
+  "                        +MMd/NMh",
+  "                         mMm -mN`",
+  "                         /MM  `h:",
+  "                          dM`   .",
+  "                          :M-",
+  "                           d:",
+  "                           -+",
+  "                            -",
+].join("\n");
+
+// Filesystem virtual: null = folder, string = file
+const INITIAL_FS = {
+  "/": null,
+  "/home": null,
+  "/home/pi": null,
+  "/home/pi/Desktop": null,
+  "/home/pi/Documents": null,
+  "/home/pi/Downloads": null,
+  "/home/pi/README.license":
+    "Parrot Security OS. Simulasi terminal di browser.",
+  "/root": null,
+  "/root/flag.txt": "FLAG{kamu_sudah_jadi_root}",
+  "/etc": null,
+  "/etc/hostname": HOST,
+  "/etc/os-release":
+    'PRETTY_NAME="Parrot Security 6.3 (lorikeet)"\nNAME="Parrot Security"\nVERSION_CODENAME=lorikeet\nID=parrot\nID_LIKE=debian',
+};
+
+const COMMANDS = [
+  "help",
+  "neofetch",
+  "whoami",
+  "id",
+  "hostname",
+  "uname",
+  "pwd",
+  "ls",
+  "cd",
+  "cat",
+  "mkdir",
+  "touch",
+  "rm",
+  "echo",
+  "date",
+  "uptime",
+  "free",
+  "lscpu",
+  "ip",
+  "ifconfig",
+  "ping",
+  "history",
+  "clear",
+  "sudo",
+  "su",
+  "exit",
+  "startx",
 ];
 
-export default function TerminalPage({ onAccessGranted, onClose }) {
-  const isMobile = window.innerWidth < 768;
-  const BOOT_LINES = isMobile ? BOOT_LINES_MOBILE : BOOT_LINES_DESKTOP;
+const HELP = `Perintah yang tersedia:
+  neofetch           info sistem
+  whoami, id         user yang sedang aktif
+  hostname, uname -a info host dan kernel
+  pwd, ls [-la], cd  navigasi folder
+  cat, echo          baca / tulis file (echo teks > file)
+  mkdir, touch, rm   kelola file (rm -r untuk folder)
+  date, uptime       waktu sistem
+  free -h, lscpu     memori dan CPU
+  ip a, ping         jaringan (simulasi)
+  sudo su, su        masuk root (password: toor)
+  exit               keluar dari root
+  history, clear     riwayat / bersihkan layar
+  startx             masuk ke mainframe
+Tombol: Tab (autocomplete), ↑/↓ (riwayat), Ctrl+L, Ctrl+C`;
 
-  const [lines, setLines] = useState([]);
-  const [bootIdx, setBootIdx] = useState(0);
-  const [quizActive, setQuizActive] = useState(false);
-  const [qIdx, setQIdx] = useState(0);
-  const [quizDone, setQuizDone] = useState(false);
-  const [inputVal, setInputVal] = useState('');
-  const [blink, setBlink] = useState(true);
+function Prompt({ user, cwd }) {
+  const home = user === "root" ? "/root" : "/home/pi";
+  const path =
+    cwd === home
+      ? "~"
+      : cwd.startsWith(home + "/")
+        ? "~" + cwd.slice(home.length)
+        : cwd;
+  const root = user === "root";
+  return (
+    <>
+      <span style={{ color: C.red }}>┌─[</span>
+      <span style={{ color: root ? C.red : C.yellow }}>{user}</span>
+      <span style={{ color: C.yellow }}>@</span>
+      <span style={{ color: C.cyan }}>{HOST}</span>
+      <span style={{ color: C.red }}>]─[</span>
+      <span style={{ color: C.green }}>{path}</span>
+      <span style={{ color: C.red }}>]{"\n"}└──╼ </span>
+      <span style={{ color: C.yellow }}>{root ? "#" : "$"}</span>{" "}
+    </>
+  );
+}
 
-  // Use one ref to scroll to the latest question, another for input
-  const questionRef = useRef(null);
-  const endRef = useRef(null);
+function Neofetch({ user }) {
+  return (
+    <div
+      style={{
+        display: "flex",
+        flexWrap: "wrap",
+        gap: "8px 32px",
+        margin: "4px 0 12px",
+      }}
+    >
+      <pre style={{ color: C.cyan, margin: 0, font: "inherit" }}>{BIRD}</pre>
+      <div style={{ minWidth: 0 }}>
+        <div style={{ color: C.cyan }}>
+          {user}@{HOST}
+        </div>
+        <div>---------</div>
+        {SPECS.map(([k, v]) => (
+          <div key={k}>
+            <span style={{ color: C.cyan }}>{k}</span>:{" "}
+            <span style={{ color: C.green }}>{v}</span>
+          </div>
+        ))}
+        <div style={{ marginTop: 12 }}>
+          {PALETTE.map((row, i) => (
+            <div key={i} style={{ display: "flex" }}>
+              {row.map((c) => (
+                <span
+                  key={c}
+                  style={{ background: c, width: 22, height: 16 }}
+                />
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function TerminalPage({
+  onAccessGranted,
+  restoreCount,
+  manager,
+}) {
+  const [lines, setLines] = useState(() => [
+    <>
+      <Prompt user="pi" cwd="/home/pi" />
+      neofetch
+    </>,
+    <Neofetch user="pi" />,
+    <span style={{ color: C.dim }}>type "help"</span>,
+  ]);
+  const [input, setInput] = useState("");
+  const [user, setUser] = useState("pi");
+  const [cwd, setCwd] = useState("/home/pi");
+  const [askPass, setAskPass] = useState(null); // { type: 'su' | 'sudo', cmd }
+  const [busy, setBusy] = useState(false);
+
+  const fs = useRef({ ...INITIAL_FS });
+  const history = useRef([]);
+  const histPos = useRef(0);
+  const sudoOk = useRef(false);
+  const beforeRoot = useRef("/home/pi");
+  const outputRef = useRef(null);
   const inputRef = useRef(null);
-  const correctAudio = useRef(null);
-  const wrongAudio = useRef(null);
-
-  const [pos, setPos] = useState({ x: 0, y: 0 });
-  const [isDragging, setIsDragging] = useState(false);
-  const dragStart = useRef({ x: 0, y: 0 });
-
-  const handleMouseDown = (e) => {
-    setIsDragging(true);
-    dragStart.current = { x: e.clientX - pos.x, y: e.clientY - pos.y };
-  };
 
   useEffect(() => {
-    const handleMouseMove = (e) => {
-      if (!isDragging) return;
-      setPos({ x: e.clientX - dragStart.current.x, y: e.clientY - dragStart.current.y });
-    };
-    const handleMouseUp = () => setIsDragging(false);
-
-    if (isDragging) {
-      window.addEventListener('mousemove', handleMouseMove);
-      window.addEventListener('mouseup', handleMouseUp);
-    }
-    return () => {
-      window.removeEventListener('mousemove', handleMouseMove);
-      window.removeEventListener('mouseup', handleMouseUp);
-    };
-  }, [isDragging, pos]);
+    const el = outputRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [lines, askPass]);
 
   useEffect(() => {
-    correctAudio.current = new Audio('/audio/dragon-studio-glitch-effect-1-397982.mp3');
-    wrongAudio.current = new Audio('/audio/phatphrogstudio-android-voice-access-granted-477825.mp3');
-    const t = setInterval(() => setBlink(b => !b), 530);
-    return () => clearInterval(t);
-  }, []);
+    if (!busy) inputRef.current?.focus({ preventScroll: true });
+  }, [restoreCount, busy]);
 
-  // Auto-scroll: when a new question appears, scroll to show it (not the bottom)
-  // When other lines are added, scroll to end to show input
-  useEffect(() => {
-    if (questionRef.current) {
-      questionRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    } else {
-      endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
-    }
-  }, [lines, quizActive]);
-
-  // Boot sequence runner
-  useEffect(() => {
-    if (bootIdx < BOOT_LINES.length) {
-      const t = setTimeout(() => {
-        setLines(p => [...p, BOOT_LINES[bootIdx]]);
-        setBootIdx(p => p + 1);
-      }, bootIdx === 0 ? 50 : 280);
-      return () => clearTimeout(t);
-    }
-    if (!quizActive) {
-      const t = setTimeout(() => {
-        setLines(p => [
-          ...p,
-          { text: '', color: '#aaa' },
-          { text: QUESTIONS[0].q, color: '#ffcc00' },
-          ...QUESTIONS[0].opts.map(o => ({ text: o, color: '#aaa' })),
-        ]);
-        setQuizActive(true);
-      }, 350);
-      return () => clearTimeout(t);
-    }
-  }, [bootIdx, quizActive]);
-
-  const addLines = (...newLines) => setLines(p => [...p, ...newLines]);
-
-  const showQuestion = (idx) => {
-    const q = QUESTIONS[idx];
-    setLines(p => [
+  const print = (node, color) =>
+    setLines((p) => [
       ...p,
-      { text: '', color: '#aaa' },
-      { text: q.q, color: '#ffcc00' },
-      ...q.opts.map(o => ({ text: o, color: '#aaa' })),
+      color ? <span style={{ color }}>{node}</span> : node,
     ]);
-    setQIdx(idx);
-    setTimeout(() => inputRef.current?.focus(), 50);
+  const error = (msg) => print(msg, C.red);
+
+  const homeOf = (u) => (u === "root" ? "/root" : "/home/pi");
+
+  const resolve = (path, as) => {
+    if (!path) return cwd;
+    let full = path.replace(/^~(?=\/|$)/, homeOf(as));
+    if (!full.startsWith("/")) full = `${cwd}/${full}`;
+    const parts = [];
+    full.split("/").forEach((s) => {
+      if (s === "..") parts.pop();
+      else if (s && s !== ".") parts.push(s);
+    });
+    return "/" + parts.join("/");
   };
 
-  const breach = async () => {
-    addLines(
-      { text: '', color: '#aaa' },
-      { text: '─────────────────────────────────────────────────', color: '#2a2a2a' },
-      { text: 'ACCESS GRANTED.', color: '#00ff88' },
-      { text: 'kholis@cyber:~$ ./trace_ip.sh', color: '#00f3ff' },
-      { text: 'Connecting to ip-api.com...', color: '#888' },
-    );
+  const exists = (p) => Object.prototype.hasOwnProperty.call(fs.current, p);
+  const isDir = (p) => exists(p) && fs.current[p] === null;
+  const parentOf = (p) => p.slice(0, p.lastIndexOf("/")) || "/";
+  const childrenOf = (dir) =>
+    Object.keys(fs.current)
+      .filter((p) => p !== "/" && parentOf(p) === dir)
+      .map((p) => p.slice(p.lastIndexOf("/") + 1))
+      .sort();
+  const canRead = (p, as) =>
+    as === "root" || !(p === "/root" || p.startsWith("/root/"));
+  const canWrite = (p, as) => as === "root" || p.startsWith("/home/pi/");
+
+  const write = (name, content, as, append) => {
+    const p = resolve(name, as);
+    if (!canWrite(p, as)) return error(`bash: ${name}: Permission denied`);
+    if (!isDir(parentOf(p)))
+      return error(`bash: ${name}: No such file or directory`);
+    if (isDir(p)) return error(`bash: ${name}: Is a directory`);
+    fs.current[p] =
+      append && fs.current[p] ? `${fs.current[p]}\n${content}` : content;
+  };
+
+  const startx = async () => {
+    setBusy(true);
+    print("Memulai sesi grafis...", C.green);
     try {
-      const { data } = await axios.post('/api/breach');
-      setTimeout(() => {
-        if (data?.success) {
-          addLines(
-            { text: `> IP ADDRESS : ${data.data.ip}`, color: '#00f3ff' },
-            { text: `> CITY       : ${data.data.city}`, color: '#00f3ff' },
-            { text: `> COUNTRY    : ${data.data.country}`, color: '#00f3ff' },
-          );
-        }
-        addLines(
-          { text: '', color: '#aaa' },
-          { text: 'BREACH COMPLETE. Launching mainframe...', color: '#00ff88' },
+      const { data } = await axios.post("/api/breach");
+      if (data?.success) {
+        print(
+          `IP      : ${data.data.ip}\nCity    : ${data.data.city}\nCountry : ${data.data.country}`,
+          C.cyan,
         );
-        setTimeout(() => onAccessGranted(), 1800);
-      }, 1000);
+      }
     } catch {
-      addLines({ text: 'Tracking unavailable. Launching mainframe...', color: '#ffaa00' });
-      setTimeout(() => onAccessGranted(), 1500);
+      print("Pelacakan tidak tersedia.", C.yellow);
+    }
+    setTimeout(() => onAccessGranted(), 1500);
+  };
+
+  const becomeRoot = () => {
+    if (user !== "root") beforeRoot.current = cwd;
+    setUser("root");
+  };
+
+  const run = (raw, as = user) => {
+    const [cmd, ...args] = raw.trim().split(/\s+/);
+    const flags = args.filter((a) => a.startsWith("-")).join("");
+    const names = args.filter((a) => !a.startsWith("-"));
+
+    switch (cmd) {
+      case "help":
+        return print(HELP);
+      case "neofetch":
+        return print(<Neofetch user={as} />);
+      case "whoami":
+        return print(as);
+      case "id":
+        return print(
+          as === "root"
+            ? "uid=0(root) gid=0(root) groups=0(root)"
+            : "uid=1000(pi) gid=1000(pi) groups=1000(pi),27(sudo)",
+        );
+      case "hostname":
+        return print(HOST);
+      case "uname":
+        return print(
+          flags.includes("a")
+            ? `Linux ${HOST} 6.12.16-v8-16k+ aarch64 GNU/Linux`
+            : flags.includes("r")
+              ? "6.12.16-v8-16k+"
+              : "Linux",
+        );
+      case "pwd":
+        return print(cwd);
+      case "date":
+        return print(new Date().toString());
+      case "uptime":
+        return print("up 14 minutes, 1 user");
+      case "free":
+        return print("        total     used\nMem:  4044MiB   705MiB");
+      case "lscpu":
+        return print(
+          "Architecture: aarch64\nCPU(s):       4\nCPU max MHz:  2400",
+        );
+      case "ip":
+      case "ifconfig":
+        return print("lo:    inet 127.0.0.1/8\nwlan0: inet 192.168.1.14/24");
+      case "ping":
+        if (!names[0])
+          return error("ping: usage error: Destination address required");
+        return print(
+          `PING ${names[0]} (simulasi)\n64 bytes: icmp_seq=1 time=12.4 ms\n64 bytes: icmp_seq=2 time=11.9 ms\n2 packets transmitted, 2 received, 0% packet loss`,
+        );
+      case "history":
+        return print(
+          history.current
+            .map((h, i) => `${String(i + 1).padStart(4)}  ${h}`)
+            .join("\n"),
+        );
+      case "clear":
+        return setLines([]);
+      case "startx":
+        return startx();
+
+      case "cd": {
+        const p = resolve(args[0] || "~", as);
+        if (!exists(p))
+          return error(`bash: cd: ${args[0]}: No such file or directory`);
+        if (!isDir(p)) return error(`bash: cd: ${args[0]}: Not a directory`);
+        if (!canRead(p, as))
+          return error(`bash: cd: ${args[0]}: Permission denied`);
+        return setCwd(p);
+      }
+      case "ls": {
+        const p = resolve(names[0], as);
+        if (!exists(p))
+          return error(
+            `ls: cannot access '${names[0]}': No such file or directory`,
+          );
+        if (!canRead(p, as))
+          return error(
+            `ls: cannot open directory '${names[0] || p}': Permission denied`,
+          );
+        if (!isDir(p)) return print(names[0]);
+        const items = childrenOf(p).filter(
+          (n) => flags.includes("a") || !n.startsWith("."),
+        );
+        return print(
+          items.map((n) => {
+            const full = `${p === "/" ? "" : p}/${n}`;
+            const dir = isDir(full);
+            const info = flags.includes("l")
+              ? `${dir ? "drwxr-xr-x" : "-rw-r--r--"}  `
+              : "";
+            return (
+              <span key={n} style={{ color: dir ? C.blue : C.text }}>
+                {info}
+                {n}
+                {flags.includes("l") ? "\n" : "  "}
+              </span>
+            );
+          }),
+        );
+      }
+      case "cat": {
+        if (!names.length) return error("cat: missing file operand");
+        return names.forEach((n) => {
+          const p = resolve(n, as);
+          if (!canRead(p, as)) error(`cat: ${n}: Permission denied`);
+          else if (!exists(p)) error(`cat: ${n}: No such file or directory`);
+          else if (isDir(p)) error(`cat: ${n}: Is a directory`);
+          else print(fs.current[p]);
+        });
+      }
+      case "echo": {
+        const m = args.join(" ").match(/^(.*?)\s*(>>?)\s*(\S+)$/);
+        const clean = (s) => s.replace(/^(["'])(.*)\1$/, "$2");
+        return m
+          ? write(m[3], clean(m[1]), as, m[2] === ">>")
+          : print(clean(args.join(" ")));
+      }
+      case "mkdir":
+      case "touch":
+        if (!names.length) return error(`${cmd}: missing operand`);
+        return names.forEach((n) => {
+          const p = resolve(n, as);
+          if (!canWrite(p, as))
+            error(`${cmd}: cannot create '${n}': Permission denied`);
+          else if (!isDir(parentOf(p)))
+            error(`${cmd}: cannot create '${n}': No such file or directory`);
+          else if (!exists(p)) fs.current[p] = cmd === "mkdir" ? null : "";
+          else if (cmd === "mkdir")
+            error(`mkdir: cannot create '${n}': File exists`);
+        });
+      case "rm":
+        if (!names.length) return error("rm: missing operand");
+        return names.forEach((n) => {
+          const p = resolve(n, as);
+          if (p === "/")
+            error("rm: it is dangerous to operate recursively on '/'");
+          else if (!canWrite(p, as))
+            error(`rm: cannot remove '${n}': Permission denied`);
+          else if (!exists(p))
+            error(`rm: cannot remove '${n}': No such file or directory`);
+          else if (isDir(p) && !flags.includes("r"))
+            error(`rm: cannot remove '${n}': Is a directory`);
+          else
+            Object.keys(fs.current)
+              .filter((k) => k === p || k.startsWith(p + "/"))
+              .forEach((k) => delete fs.current[k]);
+        });
+
+      case "su":
+        if (as === "root") return becomeRoot();
+        return setAskPass({ type: "su" });
+      case "sudo": {
+        const rest = args.join(" ");
+        if (!rest) return print("usage: sudo <command>");
+        if (as !== "root" && !sudoOk.current)
+          return setAskPass({ type: "sudo", cmd: rest });
+        if (["su", "su -", "-i", "-s"].includes(rest)) return becomeRoot();
+        return run(rest, "root");
+      }
+      case "exit":
+        if (user !== "root")
+          return print("logout (tidak bisa menutup sesi utama)", C.dim);
+        setUser("pi");
+        setCwd(beforeRoot.current);
+        return print("exit");
+      default:
+        return error(`bash: ${cmd}: command not found`);
     }
   };
 
-  const handleKeyDown = (e) => {
-    if (e.key !== 'Enter') return;
-    e.preventDefault();
-    const ans = inputVal.trim().toUpperCase();
-    if (!ans || quizDone || !quizActive) return;
-    setInputVal('');
+  const submit = () => {
+    const value = input;
+    setInput("");
+    histPos.current = 0;
 
-    const isCorrect = ans === QUESTIONS[qIdx].answer;
-
-    if (isCorrect) {
-      correctAudio.current?.play().catch(() => { });
-      addLines(
-        { text: `  kholis@cyber:~$ ${ans}`, color: '#7000ff' },
-        { text: `  ✓ Correct. Challenge ${qIdx + 1} cleared.`, color: '#00ff88' },
-      );
-      const next = qIdx + 1;
-      if (next < QUESTIONS.length) {
-        // Show next question after a short delay
-        setTimeout(() => showQuestion(next), 350);
-      } else {
-        setQuizDone(true);
-        addLines({ text: 'All challenges passed. Verifying identity...', color: '#888' });
-        setTimeout(() => breach(), 400);
+    if (askPass) {
+      print(askPass.type === "sudo" ? "[sudo] password for pi:" : "Password:");
+      setAskPass(null);
+      if (value !== "toor") {
+        return error(
+          askPass.type === "sudo"
+            ? "Sorry, try again."
+            : "su: Authentication failure",
+        );
       }
-    } else {
-      wrongAudio.current?.play().catch(() => { });
-      addLines(
-        { text: `  kholis@cyber:~$ ${ans}`, color: '#7000ff' },
-        { text: '  ✗ Incorrect. Try again.', color: '#ff4444' },
-      );
-      setTimeout(() => inputRef.current?.focus(), 50);
+      if (askPass.type === "su") return becomeRoot();
+      sudoOk.current = true;
+      return run(`sudo ${askPass.cmd}`);
     }
+
+    print(
+      <>
+        <Prompt user={user} cwd={cwd} />
+        {value}
+      </>,
+    );
+    if (!value.trim()) return;
+    history.current.push(value.trim());
+    run(value);
+  };
+
+  const autocomplete = () => {
+    const parts = input.split(" ");
+    const last = parts.pop();
+    let pool = COMMANDS;
+    let prefix = "";
+    if (parts.length) {
+      prefix = last.slice(0, last.lastIndexOf("/") + 1);
+      const dir = resolve(prefix || ".", user);
+      pool = canRead(dir, user)
+        ? childrenOf(dir).map(
+            (n) =>
+              prefix + n + (isDir(`${dir === "/" ? "" : dir}/${n}`) ? "/" : ""),
+          )
+        : [];
+    }
+    const hits = pool.filter((x) => x.startsWith(last));
+    if (hits.length === 1) setInput([...parts, hits[0]].join(" "));
+    else if (hits.length > 1) print(hits.join("  "), C.dim);
+  };
+
+  const onKeyDown = (e) => {
+    const key = e.key.toLowerCase();
+    if (key === "enter") {
+      e.preventDefault();
+      submit();
+    } else if (key === "tab") {
+      e.preventDefault();
+      if (!askPass) autocomplete();
+    } else if (key === "arrowup" || key === "arrowdown") {
+      e.preventDefault();
+      if (askPass) return;
+      const max = history.current.length;
+      histPos.current = Math.min(
+        max,
+        Math.max(0, histPos.current + (key === "arrowup" ? 1 : -1)),
+      );
+      setInput(histPos.current ? history.current[max - histPos.current] : "");
+    } else if (e.ctrlKey && key === "l") {
+      e.preventDefault();
+      setLines([]);
+    } else if (e.ctrlKey && key === "c" && !window.getSelection().toString()) {
+      e.preventDefault();
+      print(
+        <>
+          {!askPass && <Prompt user={user} cwd={cwd} />}
+          {askPass ? "" : input}^C
+        </>,
+      );
+      setAskPass(null);
+      setInput("");
+    }
+  };
+
+  const focusInput = () => {
+    if (!window.getSelection().toString())
+      inputRef.current?.focus({ preventScroll: true });
   };
 
   return (
-    <div
-      className="fixed flex flex-col pointer-events-auto"
-      style={{
-        width: 700, height: 480, maxWidth: '95vw',
-        top: `calc(50% + ${pos.y}px)`, left: `calc(50% + ${pos.x}px)`,
-        transform: 'translate(-50%, -50%)',
-        zIndex: 9993,
+    <WindowFrame
+      id="terminal"
+      title="Parrot Terminal"
+      manager={manager}
+      frameClassName="rounded-[8px]"
+      frameStyle={{
         borderRadius: 8,
-        overflow: 'hidden',
-        boxShadow: '0 20px 60px rgba(0,0,0,0.8), 0 0 0 1px #333',
-        background: '#0d0d0d', cursor: 'text', userSelect: 'none'
+        boxShadow: "0 20px 60px rgba(0,0,0,0.8), 0 0 0 1px #333",
+        background: "#0b0f14",
+        cursor: "text",
       }}
-      onClick={() => inputRef.current?.focus()}
+      titleBarClassName="flex h-[38px] shrink-0 items-center justify-between border-b border-[#1d2127] bg-[#2b2e34] pl-[16px]"
+      controlsClassName="flex h-full shrink-0"
+      buttonClassName="flex h-full items-center justify-center text-gray-400 transition-colors hover:bg-white/10"
+      closeButtonClassName="rounded-tr hover:bg-[#e81123] hover:text-white"
+      buttonWidth={45}
+      titleContent={
+        <span className="truncate" style={{ color: "#c8ccd2", fontSize: 13 }}>
+          Parrot Terminal
+        </span>
+      }
     >
-      {/* Windows-style title bar */}
-      <div
-        onMouseDown={handleMouseDown}
-        style={{
-          display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-          height: '38px', paddingLeft: '16px', background: '#181818',
-          borderBottom: '1px solid #2a2a2a', flexShrink: 0, cursor: 'move'
-        }}
-      >
-        <div className="flex items-center space-x-2">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="#a0a0a0"><path d="M2 4h20v16H2V4zm2 2v12h16V6H4zm2 2h3v2H6V8zm0 3h8v2H6v-2z" /></svg>
-          <span style={{ color: '#555', fontSize: 13, fontFamily: 'monospace' }}>
-            kholis@cyber — bash — 120×40
-          </span>
+      <div className="flex h-full min-h-0 flex-col" onClick={focusInput}>
+        <div
+          className="flex shrink-0 gap-4 overflow-x-auto px-3 py-1"
+          style={{
+            background: "#2b2e34",
+            color: "#c8ccd2",
+            fontSize: 13,
+            cursor: "default",
+          }}
+          aria-hidden="true"
+        >
+          {["File", "Edit", "View", "Search", "Terminal", "Help"].map((m) => (
+            <span key={m}>{m}</span>
+          ))}
         </div>
-        
-        <div className="flex h-full">
-          <button className="w-[45px] h-full flex items-center justify-center hover:bg-white/10 text-gray-400 transition-colors">
-            <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M19 13H5v-2h14v2z" /></svg>
-          </button>
-          <button className="w-[45px] h-full flex items-center justify-center hover:bg-white/10 text-gray-400 transition-colors">
-            <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="3" y="3" width="18" height="18" /></svg>
-          </button>
-          <button onClick={onClose} className="w-[45px] h-full flex items-center justify-center hover:bg-[#e81123] hover:text-white text-gray-400 transition-colors rounded-tr">
-            <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" /></svg>
-          </button>
+
+        <div
+          ref={outputRef}
+          className="min-h-0 flex-1 overflow-y-auto p-3"
+          style={{
+            fontFamily:
+              "'DejaVu Sans Mono', 'Ubuntu Mono', Consolas, monospace",
+            fontSize: "clamp(12px, 1.6vw, 15px)",
+            lineHeight: 1.4,
+            color: C.text,
+          }}
+        >
+          {lines.map((line, i) => (
+            <div
+              key={i}
+              style={{ whiteSpace: "pre-wrap", wordBreak: "break-word" }}
+            >
+              {line}
+            </div>
+          ))}
+
+          {!busy && (
+            <div style={{ whiteSpace: "pre-wrap" }}>
+              {!askPass && <Prompt user={user} cwd={cwd} />}
+              {askPass &&
+                (askPass.type === "sudo"
+                  ? "[sudo] password for pi: "
+                  : "Password: ")}
+              <input
+                ref={inputRef}
+                type={askPass ? "password" : "text"}
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={onKeyDown}
+                aria-label="Perintah terminal"
+                autoFocus
+                autoCapitalize="off"
+                autoCorrect="off"
+                autoComplete="off"
+                spellCheck={false}
+                style={{
+                  width: "60%",
+                  background: "transparent",
+                  border: "none",
+                  outline: "none",
+                  padding: 0,
+                  font: "inherit",
+                  color: askPass ? "transparent" : C.text,
+                  caretColor: C.text,
+                }}
+              />
+            </div>
+          )}
         </div>
       </div>
-
-      {/* Output area */}
-      <div
-        className="flex-1 overflow-y-auto p-5"
-        style={{ fontFamily: "'VT323', monospace", fontSize: 'clamp(16px, 2.2vw, 22px)', lineHeight: 1.55 }}
-      >
-        {lines.map((line, i) => (
-          <div
-            key={i}
-            // Mark the last question start with the ref so we can scroll to it
-            ref={line.color === '#ffcc00' ? questionRef : null}
-            style={{ color: line.color, whiteSpace: 'pre-wrap', wordBreak: 'break-word', marginBottom: 2 }}
-          >
-            {line.text || '\u00A0'}
-          </div>
-        ))}
-
-        {/* Input line */}
-        {quizActive && !quizDone && (
-          <div style={{ display: 'flex', alignItems: 'center', marginTop: 8, background: 'transparent' }}>
-            <span style={{ color: '#00f3ff', marginRight: 6, background: 'transparent' }}>kholis@cyber:~$</span>
-            {/* Single char typed, shown as colored text — no background */}
-            {inputVal && (
-              <span style={{ color: '#7000ff', background: 'transparent', caretColor: 'transparent' }}>{inputVal}</span>
-            )}
-            {/* Blinking cursor block */}
-            <span style={{
-              color: '#00f3ff',
-              background: 'transparent',
-              display: 'inline-block',
-              width: '0.65ch',
-              opacity: blink ? 1 : 0,
-            }}>█</span>
-            {/* Invisible capture input */}
-            <input
-              ref={inputRef}
-              autoFocus
-              value={inputVal}
-              onChange={e => setInputVal(e.target.value.toUpperCase().slice(-1))}
-              onKeyDown={handleKeyDown}
-              maxLength={1}
-              style={{
-                position: 'fixed',
-                top: '-9999px',
-                left: '-9999px',
-                opacity: 0,
-                width: 0,
-                height: 0,
-                border: 'none',
-                outline: 'none',
-                background: 'transparent',
-                color: 'transparent',
-                caretColor: 'transparent',
-              }}
-            />
-          </div>
-        )}
-
-        {/* Scroll anchor */}
-        <div ref={endRef} style={{ height: 8 }} />
-      </div>
-    </div>
+    </WindowFrame>
   );
 }

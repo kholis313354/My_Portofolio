@@ -1,9 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from "react-dom";
+import WindowFrame from "./WindowFrame";
 
-export default function FilesWindow({ onClose }) {
-  const [pos, setPos] = useState({ x: 0, y: 0 });
-  const [isDragging, setIsDragging] = useState(false);
-  const dragStart = useRef({ x: 0, y: 0 });
+export default function FilesWindow({ manager }) {
   const [showImagePreview, setShowImagePreview] = useState(false);
   const [parrotAlert, setParrotAlert] = useState(null);
   const [showSidebar, setShowSidebar] = useState(false);
@@ -11,32 +10,7 @@ export default function FilesWindow({ onClose }) {
 
   useEffect(() => {
     alertAudio.current = new Audio('/audio/danger-alarm-sound-effect-meme2.mp3');
-    // Center the window on mount
-    const w = Math.min(750, window.innerWidth - 16);
-    const h = Math.min(500, window.innerHeight - 60);
-    setPos({ x: (window.innerWidth - w) / 2, y: (window.innerHeight - h) / 2 });
   }, []);
-
-  const handleMouseDown = (e) => {
-    setIsDragging(true);
-    dragStart.current = { x: e.clientX - pos.x, y: e.clientY - pos.y };
-  };
-
-  useEffect(() => {
-    const handleMouseMove = (e) => {
-      if (!isDragging) return;
-      setPos({ x: e.clientX - dragStart.current.x, y: e.clientY - dragStart.current.y });
-    };
-    const handleMouseUp = () => setIsDragging(false);
-    if (isDragging) {
-      window.addEventListener('mousemove', handleMouseMove);
-      window.addEventListener('mouseup', handleMouseUp);
-    }
-    return () => {
-      window.removeEventListener('mousemove', handleMouseMove);
-      window.removeEventListener('mouseup', handleMouseUp);
-    };
-  }, [isDragging, pos]);
 
   const handleSidebarClick = (label) => {
     setShowSidebar(false);
@@ -59,16 +33,40 @@ export default function FilesWindow({ onClose }) {
 
   return (
     <>
-      <div
-        className="fixed z-[9995] flex flex-col pointer-events-auto rounded-[8px] overflow-hidden shadow-[0_15px_40px_rgba(0,0,0,0.8)]"
-        style={{
-          width: Math.min(750, window.innerWidth - 16),
-          height: Math.min(500, window.innerHeight - 60),
-          top: Math.max(0, pos.y),
-          left: Math.max(0, pos.x),
-          backgroundColor: '#1E2124',
-          animation: 'fileWinIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) forwards'
-        }}
+      <WindowFrame
+        id="files"
+        title="Dolphin"
+        manager={manager}
+        frameClassName="rounded-[8px] shadow-[0_15px_40px_rgba(0,0,0,0.8)]"
+        frameStyle={{ borderRadius: 8, backgroundColor: '#1E2124' }}
+        titleBarClassName="flex h-[34px] shrink-0 items-center justify-between overflow-hidden border-b border-black bg-[#16181A]"
+        controlsClassName="flex h-full shrink-0"
+        buttonClassName="flex h-full items-center justify-center text-gray-400 transition-colors hover:bg-white/10"
+        closeButtonClassName="hover:bg-[#e81123] hover:text-white"
+        buttonWidth={38}
+        titleContent={
+          <div className="flex min-w-0 items-center gap-2 overflow-hidden pl-3">
+            <button
+              type="button"
+              aria-label="Toggle Places sidebar"
+              className="flex h-6 w-6 shrink-0 items-center justify-center text-gray-400 hover:text-white sm:hidden"
+              onClick={(event) => {
+                event.stopPropagation();
+                setShowSidebar((visible) => !visible);
+              }}
+            >
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
+                <path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z" />
+              </svg>
+            </button>
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="#3b82f6">
+              <path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z" />
+            </svg>
+            <span className="truncate text-[11px] text-[#A0A0A0]">
+              /home/kholis/Pictures — Dolphin
+            </span>
+          </div>
+        }
       >
         <style>{`
           @keyframes fileWinIn { 0% { transform: scale(0.9); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
@@ -77,40 +75,7 @@ export default function FilesWindow({ onClose }) {
           .dolphin-btn { padding: 3px 7px; border-radius: 4px; transition: background 0.15s; cursor: pointer; }
           .dolphin-btn:hover { background: rgba(255,255,255,0.1); }
         `}</style>
-
-        {/* Windows-style Title Bar */}
-        <div
-          className="h-[34px] bg-[#16181A] flex items-center justify-between select-none border-b border-black flex-shrink-0 overflow-hidden"
-          style={{ cursor: isDragging ? 'grabbing' : 'grab' }}
-          onMouseDown={handleMouseDown}
-        >
-          <div className="flex items-center pl-3 gap-2 overflow-hidden">
-            {/* Mobile: hamburger to toggle sidebar */}
-            <button
-              className="flex sm:hidden items-center justify-center w-6 h-6 text-gray-400 hover:text-white"
-              onClick={(e) => { e.stopPropagation(); setShowSidebar(!showSidebar); }}
-            >
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z" /></svg>
-            </button>
-            <svg viewBox="0 0 24 24" width="13" height="13" fill="#3b82f6">
-              <path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z" />
-            </svg>
-            <span className="text-[#A0A0A0] text-[11px] truncate">/home/kholis/Pictures — Dolphin</span>
-          </div>
-
-          <div className="flex h-full flex-shrink-0">
-            <button className="w-[38px] h-full flex items-center justify-center hover:bg-white/10 text-gray-400 transition-colors">
-              <svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor"><path d="M19 13H5v-2h14v2z" /></svg>
-            </button>
-            <button className="w-[38px] h-full flex items-center justify-center hover:bg-white/10 text-gray-400 transition-colors">
-              <svg viewBox="0 0 24 24" width="9" height="9" fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="3" y="3" width="18" height="18" /></svg>
-            </button>
-            <button onClick={onClose} className="w-[38px] h-full flex items-center justify-center hover:bg-[#e81123] hover:text-white text-gray-400 transition-colors">
-              <svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" /></svg>
-            </button>
-          </div>
-        </div>
-
+        <div className="flex h-full min-h-0 flex-col">
         {/* Toolbar */}
         <div className="h-[38px] bg-[#222629] flex items-center px-2 border-b border-[#1A1C1E] flex-shrink-0 gap-1">
           <div className="flex items-center gap-0.5 text-[#A0A0A0] text-[13px] flex-shrink-0">
@@ -167,10 +132,11 @@ export default function FilesWindow({ onClose }) {
           0 folders, 1 file
         </div>
       </div>
+      </WindowFrame>
 
       {/* Image Lightbox */}
       {showImagePreview && (
-        <div
+        createPortal(<div
           className="fixed inset-0 z-[99998] flex items-center justify-center bg-black/85 backdrop-blur-sm p-4"
           onClick={() => setShowImagePreview(false)}
         >
@@ -198,12 +164,12 @@ export default function FilesWindow({ onClose }) {
             />
             <div className="text-[#a0a0a0] text-[10px] mt-2 font-mono">profile2.png — /home/kholis/Pictures/</div>
           </div>
-        </div>
+        </div>, document.body)
       )}
 
       {/* Parrot OS Alert */}
       {parrotAlert && (
-        <div className="fixed inset-0 z-[99999] flex items-center justify-center p-4 pointer-events-none">
+        createPortal(<div className="fixed inset-0 z-[99999] flex items-center justify-center p-4 pointer-events-none">
           <div
             className="pointer-events-auto bg-[#1E2124] border border-[#009A66] rounded-lg shadow-[0_0_30px_rgba(0,154,102,0.4)] overflow-hidden w-full"
             style={{ maxWidth: 360, animation: 'alertSlideIn 0.25s ease-out forwards' }}
@@ -245,7 +211,7 @@ export default function FilesWindow({ onClose }) {
               </div>
             </div>
           </div>
-        </div>
+        </div>, document.body)
       )}
     </>
   );

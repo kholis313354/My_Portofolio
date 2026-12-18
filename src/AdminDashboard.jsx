@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import { SKILL_ICON_GROUPS, renderSkillIcon } from './skillIcons';
 
 const API = '';
 
@@ -902,18 +903,19 @@ const SkillsWithRef = React.forwardRef((_, ref) => {
   const [data, setData] = useState([]);
   const [modal, setModal] = useState(null);
   const [confirmId, setConfirmId] = useState(null);
-  const [form, setForm] = useState({ name:'', category:'', icon_key:'', level:80 });
+  const [form, setForm] = useState({ name:'', category:'', icon_key:'', level:80, description:'', since:'' });
 
   useEffect(() => { fetchData(); }, []);
   const fetchData = async () => { try { const { data } = await axios.get(`${API}/api/skills`); setData(data); } catch {} };
 
   React.useImperativeHandle(ref, () => ({
-    openAdd: () => { setForm({ name:'', category:'', icon_key:'', level:80 }); setModal('add'); }
+    openAdd: () => { setForm({ name:'', category:'', icon_key:'', level:80, description:'', since: String(new Date().getFullYear()) }); setModal('add'); }
   }));
 
   const handleChange = (e) => setForm(f => ({ ...f, [e.target.name]: e.target.value }));
   const handleSave = async () => {
     try {
+      if (!form.name) return alert('SKILL_DESIGNATION REQUIRED');
       if (modal === 'add') await axios.post(`${API}/api/skills`, form);
       else await axios.put(`${API}/api/skills/${form.id}`, form);
       fetchData(); setModal(null);
@@ -930,8 +932,10 @@ const SkillsWithRef = React.forwardRef((_, ref) => {
         <CrudTable
           columns={[
             { key: 'id', label: 'ID' },
+            { key: 'icon_key', label: 'Icon', render: (v, r) => <span style={{ fontSize: '20px', display: 'inline-flex' }}>{renderSkillIcon(v, r?.name)}</span> },
             { key: 'name', label: 'Skill Designation', highlight: true },
             { key: 'category', label: 'Type' },
+            { key: 'since', label: 'Since' },
             { key: 'level', label: 'Mastery', render: v => (
               <div className="flex items-center gap-3">
                 <div className="w-24 h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.05)' }}>
@@ -947,14 +951,31 @@ const SkillsWithRef = React.forwardRef((_, ref) => {
       </div>
       {modal && (
         <Modal title={modal === 'add' ? '➕ ADD_SKILL_NODE' : '✏️ MODIFY_SKILL_NODE'} onClose={() => setModal(null)}>
-          <Field label="Skill Designation *" name="name" value={form.name} onChange={handleChange} placeholder="React.js" />
-          <Field label="Operational Category" name="category" value={form.category} onChange={handleChange} placeholder="Frontend / Backend" />
+          <Field label="Skill Designation *" name="name" value={form.name} onChange={handleChange} placeholder="Nmap / React / Flutter" />
+          <div className="mb-5">
+            <label className="block text-[10px] font-bold mb-2 uppercase tracking-[0.15em] opacity-40">Operational Category</label>
+            <input list="skill-category-list" name="category" value={form.category || ''} onChange={handleChange} placeholder="Frontend Web / Backend / Mobile / Red Team / Blue Team" className="w-full rounded-xl px-4 py-3 text-[13px] outline-none" style={{ background: 'rgba(0,0,0,0.3)', border: '1px solid rgba(255,255,255,0.1)', color: '#fff' }} />
+            <datalist id="skill-category-list">
+              {Object.keys(SKILL_ICON_GROUPS).map(g => <option key={g} value={g} />)}
+            </datalist>
+          </div>
+          <Field label="Short Description" name="description" value={form.description || ''} onChange={handleChange} placeholder="Network Scanner / Frontend UI Library" />
+          <Field label="Since (Year)" name="since" value={form.since || ''} onChange={handleChange} placeholder="2024" />
           <div className="mb-5">
             <label className="block text-[10px] font-bold mb-2 uppercase tracking-[0.15em] opacity-40">System Icon</label>
-            <select name="icon_key" value={form.icon_key} onChange={handleChange} className="w-full rounded-xl px-4 py-3 text-[13px] outline-none" style={{ background: 'rgba(0,0,0,0.3)', border: '1px solid rgba(255,255,255,0.1)', color: '#fff' }}>
-              <option value="">-- UNKNOWN --</option>
-              {['FaReact','FaNodeJs','SiExpress','SiPostgresql','SiMysql','FaLaravel','FaShieldAlt','3D','CI4','SiTypescript','SiMongodb','SiFirebase'].map(k => <option key={k} value={k}>{k}</option>)}
-            </select>
+            <div className="flex items-center gap-3">
+              <div className="flex items-center justify-center rounded-xl" style={{ width: '48px', height: '48px', flexShrink: 0, fontSize: '26px', background: 'rgba(0,0,0,0.3)', border: '1px solid rgba(0,255,136,0.25)' }}>
+                {renderSkillIcon(form.icon_key, form.name)}
+              </div>
+              <select name="icon_key" value={form.icon_key || ''} onChange={handleChange} className="w-full rounded-xl px-4 py-3 text-[13px] outline-none" style={{ background: '#0b0d14', border: '1px solid rgba(255,255,255,0.1)', color: '#fff' }}>
+                <option value="">-- AUTO (initials) --</option>
+                {Object.entries(SKILL_ICON_GROUPS).map(([group, items]) => (
+                  <optgroup key={group} label={`── ${group.toUpperCase()} ──`}>
+                    {items.map(it => <option key={it.key} value={it.key}>{it.label}</option>)}
+                  </optgroup>
+                ))}
+              </select>
+            </div>
           </div>
           <div className="mb-5">
             <div className="flex justify-between items-center mb-2">
