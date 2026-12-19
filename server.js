@@ -21,9 +21,10 @@ dotenv.config({ path: path.resolve(__dirname, ".env") });
 //   1. Separate vars: CLOUDINARY_CLOUD_NAME + CLOUDINARY_API_KEY + CLOUDINARY_API_SECRET
 //   2. CLOUDINARY_URL: cloudinary://<api_key>:<api_secret>@<cloud_name>  (Railway default)
 
-let CLOUDINARY_CLOUD_NAME = process.env.CLOUDINARY_CLOUD_NAME || "";
-let CLOUDINARY_API_KEY = process.env.CLOUDINARY_API_KEY || "";
-let CLOUDINARY_API_SECRET = process.env.CLOUDINARY_API_SECRET || "";
+let CLOUDINARY_CLOUD_NAME = process.env.CLOUDINARY_CLOUD_NAME || "Portofolio";
+let CLOUDINARY_API_KEY = process.env.CLOUDINARY_API_KEY || "472956213644723";
+let CLOUDINARY_API_SECRET =
+  process.env.CLOUDINARY_API_SECRET || "lvsn5qhPsPim3rhgRX-aV4GIOP4";
 
 // Auto-parse CLOUDINARY_URL if individual vars are missing/placeholder
 const CLOUDINARY_URL_RAW = process.env.CLOUDINARY_URL || "";
@@ -747,10 +748,14 @@ app.post("/api/messages", async (req, res) => {
     return res.status(400).json({ error: "Enter a valid email address." });
   }
   if (content.length < 10) {
-    return res.status(400).json({ error: "Message must be at least 10 characters." });
+    return res
+      .status(400)
+      .json({ error: "Message must be at least 10 characters." });
   }
   if (content.length > 2000) {
-    return res.status(400).json({ error: "Message must be 2000 characters or fewer." });
+    return res
+      .status(400)
+      .json({ error: "Message must be 2000 characters or fewer." });
   }
 
   const clientKey = req.ip || req.socket.remoteAddress || "unknown";
@@ -782,7 +787,9 @@ app.post("/api/messages", async (req, res) => {
     );
 
     if (limitRows.length === 0) {
-      const { rows: [limit] } = await dbClient.query(
+      const {
+        rows: [limit],
+      } = await dbClient.query(
         "SELECT window_started_at FROM message_rate_limits WHERE client_ip = $1",
         [clientKey],
       );
@@ -865,7 +872,9 @@ app.get("/api/osint/rate-check", async (req, res) => {
     });
   } catch (err) {
     console.error("[OSINT_RATE_CHECK] Database query failed:", err.message);
-    res.status(500).json({ error: "OSINT rate limit database is unavailable." });
+    res
+      .status(500)
+      .json({ error: "OSINT rate limit database is unavailable." });
   }
 });
 
