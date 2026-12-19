@@ -21,10 +21,9 @@ dotenv.config({ path: path.resolve(__dirname, ".env") });
 //   1. Separate vars: CLOUDINARY_CLOUD_NAME + CLOUDINARY_API_KEY + CLOUDINARY_API_SECRET
 //   2. CLOUDINARY_URL: cloudinary://<api_key>:<api_secret>@<cloud_name>  (Railway default)
 
-let CLOUDINARY_CLOUD_NAME = process.env.CLOUDINARY_CLOUD_NAME || "Portofolio";
-let CLOUDINARY_API_KEY = process.env.CLOUDINARY_API_KEY || "472956213644723";
-let CLOUDINARY_API_SECRET =
-  process.env.CLOUDINARY_API_SECRET || "lvsn5qhPsPim3rhgRX-aV4GIOP4";
+let CLOUDINARY_CLOUD_NAME = process.env.CLOUDINARY_CLOUD_NAME || "";
+let CLOUDINARY_API_KEY = process.env.CLOUDINARY_API_KEY || "";
+let CLOUDINARY_API_SECRET = process.env.CLOUDINARY_API_SECRET || "";
 
 // Auto-parse CLOUDINARY_URL if individual vars are missing/placeholder
 const CLOUDINARY_URL_RAW = process.env.CLOUDINARY_URL || "";
