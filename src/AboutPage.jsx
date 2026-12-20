@@ -631,6 +631,42 @@ const bannerSlideVariants = {
 const BANNER_INTERVAL = 4500;
 const pad2 = (n) => String(n).padStart(2, "0");
 
+// ─── Slide Experience: diam sebentar di tiap gambar, lalu geser pelan ─────────
+// Atur kecepatan di sini (satuan detik):
+//   EXP_HOLD = lama gambar diam sebelum bergeser
+//   EXP_MOVE = lama animasi perpindahan antar gambar
+const EXP_HOLD = 2.5;
+const EXP_MOVE = 1.4;
+
+function buildExperienceSlide(n) {
+  // Urutan maju lalu mundur: 0,1,2,...,n-1,...,1 (lalu ulang)
+  const order = [];
+  for (let i = 0; i < n; i++) order.push(i);
+  for (let i = n - 2; i >= 1; i--) order.push(i);
+  const L = order.length;
+  const pos = (i) => (i === 0 ? "0%" : `-${(i * 100) / n}%`);
+  const total = L * (EXP_HOLD + EXP_MOVE);
+
+  const x = [];
+  const times = [];
+  const ease = [];
+  let t = 0;
+  order.forEach((idx) => {
+    x.push(pos(idx));
+    times.push(t / total);
+    t += EXP_HOLD;
+    x.push(pos(idx));
+    times.push(t / total);
+    ease.push("linear"); // diam
+    ease.push([0.45, 0, 0.2, 1]); // geser halus
+    t += EXP_MOVE;
+  });
+  x.push(pos(order[0]));
+  times.push(1);
+
+  return { x, times, ease, duration: total };
+}
+
 function SliderArrow({ dir, onClick, size = 38, dim = false }) {
   return (
     <button
@@ -4182,19 +4218,26 @@ export default function AboutPage() {
                                   animate={
                                     hasMultiple
                                       ? {
-                                          x: [
-                                            "0%",
-                                            `-${100 - 100 / images.length}%`,
-                                            "0%",
-                                          ],
+                                          x: buildExperienceSlide(images.length)
+                                            .x,
                                         }
                                       : {}
                                   }
-                                  transition={{
-                                    repeat: Infinity,
-                                    duration: images.length * 4,
-                                    ease: "easeInOut",
-                                  }}
+                                  transition={
+                                    hasMultiple
+                                      ? {
+                                          repeat: Infinity,
+                                          repeatType: "loop",
+                                          ...(({ times, ease, duration }) => ({
+                                            times,
+                                            ease,
+                                            duration,
+                                          }))(
+                                            buildExperienceSlide(images.length),
+                                          ),
+                                        }
+                                      : undefined
+                                  }
                                   style={{
                                     display: "flex",
                                     width: `${images.length * 100}%`,
@@ -4208,14 +4251,35 @@ export default function AboutPage() {
                                         width: `${100 / images.length}%`,
                                         height: "100%",
                                         flexShrink: 0,
+                                        position: "relative",
+                                        overflow: "hidden",
+                                        background: "#0b0e16",
                                       }}
                                     >
+                                      {/* Latar blur dari gambar yang sama: menutup bar hitam, tanpa memotong gambar utama */}
+                                      <img
+                                        src={img}
+                                        alt=""
+                                        aria-hidden="true"
+                                        style={{
+                                          position: "absolute",
+                                          top: "-8%",
+                                          left: "-8%",
+                                          width: "116%",
+                                          height: "116%",
+                                          objectFit: "cover",
+                                          filter:
+                                            "blur(26px) brightness(0.6) saturate(1.3)",
+                                          pointerEvents: "none",
+                                        }}
+                                      />
                                       <img
                                         src={img}
                                         style={{
+                                          position: "relative",
                                           width: "100%",
                                           height: "100%",
-                                          objectFit: "cover",
+                                          objectFit: "contain",
                                         }}
                                         alt={exp.title}
                                         onError={(e) =>
