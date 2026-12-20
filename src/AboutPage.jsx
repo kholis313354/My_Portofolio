@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, Component } from "react";
+import { createPortal } from "react-dom";
 
 // ErrorBoundary untuk isolasi komponen 3D agar halaman tidak crash total
 class Canvas3DErrorBoundary extends Component {
@@ -619,6 +620,536 @@ const fetchList = (url) =>
       console.warn("[API]", url, err.message);
       return [];
     });
+
+// ─── Project Banner Slider ─────────────────────────────────────────────────
+const bannerSlideVariants = {
+  enter: (d) => ({ x: d > 0 ? 90 : -90, opacity: 0, scale: 0.94 }),
+  center: { x: 0, opacity: 1, scale: 1 },
+  exit: (d) => ({ x: d > 0 ? -90 : 90, opacity: 0, scale: 0.94 }),
+};
+
+const BANNER_INTERVAL = 4500;
+const pad2 = (n) => String(n).padStart(2, "0");
+
+function SliderArrow({ dir, onClick, size = 38, dim = false }) {
+  return (
+    <button
+      type="button"
+      className="pbs-arrow"
+      aria-label={dir < 0 ? "Gambar sebelumnya" : "Gambar berikutnya"}
+      onClick={(e) => {
+        e.stopPropagation();
+        onClick();
+      }}
+      style={{
+        position: "absolute",
+        top: `calc(50% - ${size / 2}px)`,
+        [dir < 0 ? "left" : "right"]: 10,
+        zIndex: 6,
+        width: size,
+        height: size,
+        padding: 0,
+        borderRadius: "50%",
+        border: "1px solid rgba(0,255,255,0.4)",
+        background: "rgba(8,12,20,0.65)",
+        color: "#00ffff",
+        backdropFilter: "blur(8px)",
+        WebkitBackdropFilter: "blur(8px)",
+        cursor: "pointer",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        opacity: dim ? 0.55 : 1,
+        transition: "all 0.25s ease",
+      }}
+    >
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <polyline points={dir < 0 ? "15 18 9 12 15 6" : "9 18 15 12 9 6"} />
+      </svg>
+    </button>
+  );
+}
+
+function ProjectBannerSlider({ banners, title, isMobile }) {
+  const count = banners.length;
+  const [page, setPage] = useState({ index: 0, dir: 1 });
+  const [hovered, setHovered] = useState(false);
+  const [zoomed, setZoomed] = useState(false);
+
+  const index = Math.min(page.index, Math.max(count - 1, 0));
+  const multi = count > 1;
+  const paused = hovered || zoomed;
+
+  const paginate = (dir) =>
+    setPage((p) => ({ index: (p.index + dir + count) % count, dir }));
+  const goTo = (i) =>
+    setPage((p) => ({ index: i, dir: i >= p.index ? 1 : -1 }));
+
+  // Keyboard saat lightbox terbuka
+  useEffect(() => {
+    if (!zoomed) return;
+    const onKey = (e) => {
+      if (e.key === "Escape") setZoomed(false);
+      if (e.key === "ArrowRight" && count > 1) paginate(1);
+      if (e.key === "ArrowLeft" && count > 1) paginate(-1);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [zoomed, count]);
+
+  const fallbackImg = (e) => {
+    e.currentTarget.onerror = null;
+    e.currentTarget.src = "/images/profile2.png";
+  };
+
+  const shellStyle = {
+    position: "relative",
+    height: isMobile ? "340px" : undefined,
+    flex: isMobile ? "none" : 1.7,
+    minHeight: isMobile ? undefined : "300px",
+    borderRadius: "24px",
+    overflow: "hidden",
+    background: "#0b0e16",
+    border: "1px solid rgba(0,255,255,0.18)",
+    boxShadow: "0 0 30px rgba(0,255,255,0.08), inset 0 0 40px rgba(0,0,0,0.5)",
+  };
+
+  if (count === 0) {
+    return (
+      <div
+        style={{
+          ...shellStyle,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        <p style={{ color: "#555", fontSize: "40px", margin: 0 }}>📷</p>
+      </div>
+    );
+  }
+
+  const current = banners[index];
+
+  return (
+    <div
+      style={shellStyle}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+    >
+      <style>{`
+        @keyframes pbs-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+        @keyframes pbs-pulse {
+          0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(0,255,136,0.6); }
+          50% { opacity: 0.65; box-shadow: 0 0 0 5px rgba(0,255,136,0); }
+        }
+        .pbs-arrow:hover { background: #00ffff !important; color: #000 !important; opacity: 1 !important; transform: scale(1.1); }
+        .pbs-zoom:hover { background: #00ffff !important; color: #000 !important; }
+      `}</style>
+
+      {/* Blurred ambient background dari gambar aktif */}
+      <AnimatePresence initial={false}>
+        <motion.img
+          key={`bg-${index}`}
+          src={current}
+          alt=""
+          aria-hidden="true"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.6 }}
+          style={{
+            position: "absolute",
+            top: "-10%",
+            left: "-10%",
+            width: "120%",
+            height: "120%",
+            objectFit: "cover",
+            filter: "blur(32px) brightness(0.5) saturate(1.4)",
+            pointerEvents: "none",
+          }}
+        />
+      </AnimatePresence>
+      {/* Overlay gradient + grid tipis */}
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          pointerEvents: "none",
+          background:
+            "linear-gradient(180deg, rgba(5,9,16,0.55) 0%, rgba(5,9,16,0.1) 35%, rgba(5,9,16,0.1) 65%, rgba(5,9,16,0.7) 100%)",
+        }}
+      />
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          pointerEvents: "none",
+          backgroundImage:
+            "linear-gradient(rgba(0,255,255,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(0,255,255,0.035) 1px, transparent 1px)",
+          backgroundSize: "32px 32px",
+        }}
+      />
+
+      {/* Slide aktif */}
+      <AnimatePresence initial={false} custom={page.dir} mode="popLayout">
+        <motion.div
+          key={index}
+          custom={page.dir}
+          variants={bannerSlideVariants}
+          initial="enter"
+          animate="center"
+          exit="exit"
+          transition={{
+            x: { type: "spring", stiffness: 260, damping: 30 },
+            opacity: { duration: 0.3 },
+            scale: { duration: 0.35 },
+          }}
+          drag={multi ? "x" : false}
+          dragConstraints={{ left: 0, right: 0 }}
+          dragElastic={0.25}
+          onDragEnd={(_, info) => {
+            if (info.offset.x < -70) paginate(1);
+            else if (info.offset.x > 70) paginate(-1);
+          }}
+          onTap={() => setZoomed(true)}
+          style={{
+            position: "absolute",
+            inset: 0,
+            padding: isMobile ? "54px 48px 62px" : "60px 64px 66px",
+            cursor: "zoom-in",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <img
+            src={current}
+            alt={`${title} banner ${index + 1}`}
+            draggable={false}
+            onError={fallbackImg}
+            style={{
+              width: "100%",
+              height: "100%",
+              objectFit: "contain",
+              borderRadius: "14px",
+              filter: "drop-shadow(0 14px 30px rgba(0,0,0,0.6))",
+              userSelect: "none",
+            }}
+          />
+        </motion.div>
+      </AnimatePresence>
+
+      {/* Badge AUTO SLIDE (kiri atas, tidak tertimpa tombol close) */}
+      {multi && (
+        <div
+          style={{
+            position: "absolute",
+            top: "14px",
+            left: "14px",
+            zIndex: 6,
+            display: "flex",
+            alignItems: "center",
+            gap: "8px",
+            padding: "6px 12px",
+            borderRadius: "999px",
+            background: "rgba(8,12,20,0.6)",
+            border: "1px solid rgba(0,255,255,0.35)",
+            backdropFilter: "blur(10px)",
+            WebkitBackdropFilter: "blur(10px)",
+            color: paused ? "#ffb020" : "#00ffff",
+            fontFamily: "'Orbitron', sans-serif",
+            fontSize: "9.5px",
+            letterSpacing: "0.14em",
+            pointerEvents: "none",
+            transition: "color 0.3s",
+          }}
+        >
+          <span
+            style={{
+              width: "7px",
+              height: "7px",
+              borderRadius: "50%",
+              background: paused ? "#ffb020" : "#00ff88",
+              animation: paused
+                ? "none"
+                : "pbs-pulse 1.6s ease-in-out infinite",
+            }}
+          />
+          {paused ? "PAUSED" : "AUTO SLIDE"}
+        </div>
+      )}
+
+      {/* Panah */}
+      {multi && (
+        <>
+          <SliderArrow
+            dir={-1}
+            size={isMobile ? 34 : 40}
+            dim={!hovered && !isMobile}
+            onClick={() => paginate(-1)}
+          />
+          <SliderArrow
+            dir={1}
+            size={isMobile ? 34 : 40}
+            dim={!hovered && !isMobile}
+            onClick={() => paginate(1)}
+          />
+        </>
+      )}
+
+      {/* Counter */}
+      {multi && (
+        <div
+          style={{
+            position: "absolute",
+            bottom: "18px",
+            left: "16px",
+            zIndex: 6,
+            fontFamily: "'Orbitron', sans-serif",
+            fontSize: "11px",
+            letterSpacing: "0.12em",
+            color: "#fff",
+            textShadow: "0 0 8px rgba(0,255,255,0.6)",
+            pointerEvents: "none",
+          }}
+        >
+          <span style={{ color: "#00ffff" }}>{pad2(index + 1)}</span>
+          <span style={{ opacity: 0.5 }}> / {pad2(count)}</span>
+        </div>
+      )}
+
+      {/* Dots */}
+      {multi && (
+        <div
+          style={{
+            position: "absolute",
+            bottom: "14px",
+            left: "50%",
+            transform: "translateX(-50%)",
+            zIndex: 6,
+            display: "flex",
+            alignItems: "center",
+            gap: "7px",
+            padding: "7px 11px",
+            borderRadius: "999px",
+            background: "rgba(8,12,20,0.55)",
+            backdropFilter: "blur(8px)",
+            WebkitBackdropFilter: "blur(8px)",
+          }}
+        >
+          {banners.map((_, i) => (
+            <button
+              key={i}
+              type="button"
+              aria-label={`Ke gambar ${i + 1}`}
+              onClick={() => goTo(i)}
+              style={{
+                width: i === index ? "24px" : "7px",
+                height: "7px",
+                borderRadius: "999px",
+                border: "none",
+                padding: 0,
+                cursor: "pointer",
+                background:
+                  i === index
+                    ? "linear-gradient(90deg,#00ffff,#00ff88)"
+                    : "rgba(255,255,255,0.35)",
+                boxShadow:
+                  i === index ? "0 0 10px rgba(0,255,255,0.7)" : "none",
+                transition: "all 0.3s ease",
+              }}
+            />
+          ))}
+        </div>
+      )}
+
+      {/* Tombol zoom */}
+      <button
+        type="button"
+        className="pbs-zoom"
+        aria-label="Perbesar gambar"
+        onClick={() => setZoomed(true)}
+        style={{
+          position: "absolute",
+          bottom: "12px",
+          right: "14px",
+          zIndex: 6,
+          width: "32px",
+          height: "32px",
+          padding: 0,
+          borderRadius: "50%",
+          border: "1px solid rgba(0,255,255,0.4)",
+          background: "rgba(8,12,20,0.65)",
+          color: "#00ffff",
+          backdropFilter: "blur(8px)",
+          cursor: "pointer",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          transition: "all 0.25s ease",
+        }}
+      >
+        <svg
+          width="15"
+          height="15"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <circle cx="11" cy="11" r="7" />
+          <line x1="21" y1="21" x2="16.5" y2="16.5" />
+          <line x1="11" y1="8" x2="11" y2="14" />
+          <line x1="8" y1="11" x2="14" y2="11" />
+        </svg>
+      </button>
+
+      {/* Progress bar autoplay — selesai = pindah slide, pause saat hover/zoom */}
+      {multi && (
+        <div
+          style={{
+            position: "absolute",
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: "3px",
+            background: "rgba(255,255,255,0.08)",
+            zIndex: 7,
+            overflow: "hidden",
+          }}
+        >
+          <div
+            key={index}
+            onAnimationEnd={() => paginate(1)}
+            style={{
+              height: "100%",
+              transformOrigin: "left center",
+              background: "linear-gradient(90deg,#00ffff,#00ff88)",
+              boxShadow: "0 0 8px rgba(0,255,255,0.8)",
+              animation: `pbs-progress ${BANNER_INTERVAL}ms linear forwards`,
+              animationPlayState: paused ? "paused" : "running",
+            }}
+          />
+        </div>
+      )}
+
+      {/* Lightbox */}
+      {typeof document !== "undefined" &&
+        createPortal(
+          <AnimatePresence>
+            {zoomed && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                onClick={() => setZoomed(false)}
+                style={{
+                  position: "fixed",
+                  inset: 0,
+                  zIndex: 100000,
+                  background: "rgba(2,6,12,0.94)",
+                  backdropFilter: "blur(14px)",
+                  WebkitBackdropFilter: "blur(14px)",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  padding: isMobile ? "64px 12px 48px" : "48px 96px",
+                  cursor: "zoom-out",
+                }}
+              >
+                <motion.img
+                  key={index}
+                  src={current}
+                  alt={`${title} banner ${index + 1}`}
+                  initial={{ opacity: 0, scale: 0.94 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ duration: 0.3 }}
+                  onClick={(e) => e.stopPropagation()}
+                  onError={fallbackImg}
+                  style={{
+                    maxWidth: "100%",
+                    maxHeight: "100%",
+                    objectFit: "contain",
+                    borderRadius: "14px",
+                    boxShadow:
+                      "0 0 60px rgba(0,255,255,0.15), 0 20px 60px rgba(0,0,0,0.7)",
+                    cursor: "default",
+                  }}
+                />
+                <button
+                  type="button"
+                  aria-label="Tutup"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setZoomed(false);
+                  }}
+                  style={{
+                    position: "absolute",
+                    top: "18px",
+                    right: "18px",
+                    width: "42px",
+                    height: "42px",
+                    borderRadius: "50%",
+                    border: "1px solid rgba(255,255,255,0.2)",
+                    background: "rgba(30,30,40,0.9)",
+                    color: "#fff",
+                    fontSize: "18px",
+                    cursor: "pointer",
+                  }}
+                >
+                  ✕
+                </button>
+                {multi && (
+                  <>
+                    <SliderArrow
+                      dir={-1}
+                      size={46}
+                      onClick={() => paginate(-1)}
+                    />
+                    <SliderArrow
+                      dir={1}
+                      size={46}
+                      onClick={() => paginate(1)}
+                    />
+                    <div
+                      style={{
+                        position: "absolute",
+                        bottom: "18px",
+                        left: 0,
+                        right: 0,
+                        textAlign: "center",
+                        fontFamily: "'Orbitron', sans-serif",
+                        fontSize: "12px",
+                        letterSpacing: "0.14em",
+                        color: "#00ffff",
+                        pointerEvents: "none",
+                      }}
+                    >
+                      {pad2(index + 1)} / {pad2(count)}
+                    </div>
+                  </>
+                )}
+              </motion.div>
+            )}
+          </AnimatePresence>,
+          document.body,
+        )}
+    </div>
+  );
+}
 
 export default function AboutPage() {
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
@@ -2814,7 +3345,9 @@ export default function AboutPage() {
                       if (response.status === 429) {
                         const waitMinutes = Math.max(
                           1,
-                          Math.ceil((Number(data.retryAfterSeconds) || 900) / 60),
+                          Math.ceil(
+                            (Number(data.retryAfterSeconds) || 900) / 60,
+                          ),
                         );
                         const warning = `Spam terdeteksi! Maksimal 3 pesan per 15 menit per IP. Pesan ini tidak disimpan. Coba lagi dalam sekitar ${waitMinutes} menit.`;
                         setContactStatusKind("error");
@@ -3170,145 +3703,19 @@ export default function AboutPage() {
                     </div>
                   )}
 
-                  {(() => {
-                    const banners = [
+                  {/* Banner slider (diperindah: gambar besar, autoplay, zoom) */}
+                  <ProjectBannerSlider
+                    key={selectedProject.id ?? selectedProject.title}
+                    banners={[
                       selectedProject.image_url_2,
                       selectedProject.image_url_3,
-                    ].filter(Boolean);
-                    const hasBanners = banners.length > 0;
-                    return (
-                      <div
-                        style={{
-                          height: isMobile ? "260px" : undefined,
-                          flex: isMobile ? "none" : 1.2,
-                          background: hasBanners ? "#fff" : "#1E202C",
-                          borderRadius: "20px",
-                          position: "relative",
-                          overflow: "hidden",
-                          display: "flex",
-                          alignItems: "stretch",
-                        }}
-                      >
-                        {hasBanners ? (
-                          <>
-                            <motion.div
-                              animate={
-                                banners.length > 1
-                                  ? {
-                                      x: [
-                                        "0%",
-                                        `-${100 / banners.length}%`,
-                                        "0%",
-                                      ],
-                                    }
-                                  : {}
-                              }
-                              transition={{
-                                repeat: Infinity,
-                                duration: 6,
-                                ease: "easeInOut",
-                                times: [0, 0.5, 1],
-                              }}
-                              style={{
-                                display: "flex",
-                                width: `${banners.length * 100}%`,
-                                height: "100%",
-                              }}
-                            >
-                              {banners.map((img, idx) => (
-                                <div
-                                  key={idx}
-                                  style={{
-                                    width: `${100 / banners.length}%`,
-                                    height: "100%",
-                                    display: "flex",
-                                    alignItems: "center",
-                                    justifyContent: "center",
-                                    padding: "10px",
-                                    flexShrink: 0,
-                                  }}
-                                >
-                                  <img
-                                    src={img}
-                                    alt={`${selectedProject.title} banner ${idx + 1}`}
-                                    style={{
-                                      maxWidth: "100%",
-                                      maxHeight: "100%",
-                                      objectFit: "contain",
-                                    }}
-                                  />
-                                </div>
-                              ))}
-                            </motion.div>
-                            {/* Dot indicators */}
-                            {banners.length > 1 && (
-                              <div
-                                style={{
-                                  position: "absolute",
-                                  bottom: "12px",
-                                  left: "50%",
-                                  transform: "translateX(-50%)",
-                                  display: "flex",
-                                  gap: "6px",
-                                }}
-                              >
-                                {banners.map((_, idx) => (
-                                  <div
-                                    key={idx}
-                                    style={{
-                                      width: "6px",
-                                      height: "6px",
-                                      borderRadius: "50%",
-                                      background: "rgba(0,0,0,0.35)",
-                                      border: "1px solid rgba(0,0,0,0.2)",
-                                    }}
-                                  />
-                                ))}
-                              </div>
-                            )}
-                            {/* Auto slide badge */}
-                            {banners.length > 1 && (
-                              <div
-                                style={{
-                                  position: "absolute",
-                                  top: "12px",
-                                  right: "14px",
-                                  background: "rgba(0,0,0,0.55)",
-                                  color: "#fff",
-                                  borderRadius: "20px",
-                                  padding: "4px 10px",
-                                  fontSize: "9px",
-                                  fontFamily: "'Orbitron', sans-serif",
-                                  letterSpacing: "0.08em",
-                                }}
-                              >
-                                AUTO SLIDE
-                              </div>
-                            )}
-                          </>
-                        ) : (
-                          <div
-                            style={{
-                              width: "100%",
-                              display: "flex",
-                              alignItems: "center",
-                              justifyContent: "center",
-                            }}
-                          >
-                            <p
-                              style={{
-                                color: "#555",
-                                fontSize: "40px",
-                                margin: 0,
-                              }}
-                            >
-                              📷
-                            </p>
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })()}
+                      selectedProject.image_url_4,
+                      selectedProject.image_url_5,
+                      selectedProject.image_url_6,
+                    ].filter(Boolean)}
+                    title={selectedProject.title}
+                    isMobile={isMobile}
+                  />
 
                   <div
                     style={{

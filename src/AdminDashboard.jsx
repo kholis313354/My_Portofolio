@@ -256,7 +256,7 @@ function Sidebar({ active, setActive, onLogout }) {
           </div>
         </div>
       </div>
-      <nav className="flex-1 py-4 px-4 flex flex-col gap-1.5">
+      <nav className="flex-1 min-h-0 overflow-y-auto py-4 px-4 flex flex-col gap-1.5">
         {NAV.map(n => {
           const isActive = active === n.id;
           return (
@@ -454,14 +454,14 @@ function ProjectsSection() {
   const [data, setData] = useState([]);
   const [modal, setModal] = useState(null); // null | 'add' | rowObj
   const [confirmId, setConfirmId] = useState(null);
-  const [form, setForm] = useState({ title: '', description: '', tech_stack: '', image_url: '', image_url_2: '', github_url: '', live_url: '', label: '' });
+  const [form, setForm] = useState({ title: '', description: '', tech_stack: '', image_url: '', image_url_2: '', image_url_3: '', image_url_4: '', image_url_5: '', image_url_6: '', github_url: '', live_url: '', label: '' });
 
   useEffect(() => { fetchData(); }, []);
   const fetchData = async () => {
     try { const { data } = await axios.get(`${API}/api/projects`); setData(data); } catch {}
   };
 
-  const openAdd = () => { setForm({ title: '', description: '', tech_stack: '', image_url: '', image_url_2: '', github_url: '', live_url: '', label: '' }); setModal('add'); };
+  const openAdd = () => { setForm({ title: '', description: '', tech_stack: '', image_url: '', image_url_2: '', image_url_3: '', image_url_4: '', image_url_5: '', image_url_6: '', github_url: '', live_url: '', label: '' }); setModal('add'); };
   const openEdit = (row) => { setForm(row); setModal(row); };
   const handleChange = (e) => setForm(f => ({ ...f, [e.target.name]: e.target.value }));
 
@@ -504,7 +504,11 @@ function ProjectsSection() {
           <Field label="Tech Stack" name="tech_stack" value={form.tech_stack} onChange={handleChange} placeholder="e.g. React, Node.js, PostgreSQL" />
           <Field label="Kategori/Label" name="label" value={form.label} onChange={handleChange} placeholder="e.g. Web, Mobile, Desktop" />
           <FileField label="Visual Confirmation (Card Thumbnail)" currentUrl={form.image_url} onUpload={(url) => setForm(f => ({ ...f, image_url: url }))} />
-          <FileField label="Visual Confirmation (Detail Banner)" currentUrl={form.image_url_2} onUpload={(url) => setForm(f => ({ ...f, image_url_2: url }))} />
+          <FileField label="Visual Confirmation (Detail Banner) — IMG 1" currentUrl={form.image_url_2} onUpload={(url) => setForm(f => ({ ...f, image_url_2: url }))} />
+          <FileField label="Visual Confirmation (Detail Banner) — IMG 2" currentUrl={form.image_url_3} onUpload={(url) => setForm(f => ({ ...f, image_url_3: url }))} />
+          <FileField label="Visual Confirmation (Detail Banner) — IMG 3" currentUrl={form.image_url_4} onUpload={(url) => setForm(f => ({ ...f, image_url_4: url }))} />
+          <FileField label="Visual Confirmation (Detail Banner) — IMG 4" currentUrl={form.image_url_5} onUpload={(url) => setForm(f => ({ ...f, image_url_5: url }))} />
+          <FileField label="Visual Confirmation (Detail Banner) — IMG 5" currentUrl={form.image_url_6} onUpload={(url) => setForm(f => ({ ...f, image_url_6: url }))} />
           <Field label="URL GitHub" name="github_url" value={form.github_url} onChange={handleChange} placeholder="https://github.com/..." />
           <Field label="URL Live Demo" name="live_url" value={form.live_url} onChange={handleChange} placeholder="https://..." />
           <div className="flex gap-3 justify-end mt-2">
@@ -833,22 +837,34 @@ const ProjectsWithRef = React.forwardRef((_, ref) => {
   const [data, setData] = useState([]);
   const [modal, setModal] = useState(null);
   const [confirmId, setConfirmId] = useState(null);
-  const [form, setForm] = useState({ title:'', description:'', tech_stack:'', image_url:'', image_url_2:'', image_url_3:'', github_url:'', live_url:'', label:'' });
+  const [form, setForm] = useState({ title:'', description:'', tech_stack:'', image_url:'', image_url_2:'', image_url_3:'', image_url_4:'', image_url_5:'', image_url_6:'', github_url:'', live_url:'', label:'' });
 
   useEffect(() => { fetchData(); }, []);
   const fetchData = async () => { try { const { data } = await axios.get(`${API}/api/projects`); setData(data); } catch {} };
 
   React.useImperativeHandle(ref, () => ({
-    openAdd: () => { setForm({ title:'', description:'', tech_stack:'', image_url:'', image_url_2:'', image_url_3:'', github_url:'', live_url:'', label:'' }); setModal('add'); }
+    openAdd: () => { setForm({ title:'', description:'', tech_stack:'', image_url:'', image_url_2:'', image_url_3:'', image_url_4:'', image_url_5:'', image_url_6:'', github_url:'', live_url:'', label:'' }); setModal('add'); }
   }));
 
   const handleChange = (e) => setForm(f => ({ ...f, [e.target.name]: e.target.value }));
   const handleSave = async () => {
     try {
       if (!form.title) return alert('MISSION_TITLE REQUIRED');
-      if (modal === 'add') await axios.post(`${API}/api/projects`, form);
-      else await axios.put(`${API}/api/projects/${form.id}`, form);
-      fetchData(); setModal(null);
+      const { data: savedProject } = modal === 'add'
+        ? await axios.post(`${API}/api/projects`, form)
+        : await axios.put(`${API}/api/projects/${form.id}`, form);
+      const bannerFields = ['image_url_4', 'image_url_5', 'image_url_6'];
+      const backendMissingBannerFields = bannerFields.some(
+        field => !Object.prototype.hasOwnProperty.call(savedProject, field) ||
+          (form[field] && savedProject[field] !== form[field])
+      );
+      if (backendMissingBannerFields) {
+        throw new Error('Backend belum mendukung penyimpanan IMG 3–5. Restart server backend, lalu simpan kembali.');
+      }
+      setData(current => modal === 'add'
+        ? [savedProject, ...current]
+        : current.map(project => project.id === savedProject.id ? savedProject : project));
+      setModal(null);
     } catch (e) { alert('CRITICAL_FAILURE: ' + e.message); }
   };
   const handleDelete = async () => { await axios.delete(`${API}/api/projects/${confirmId}`); setConfirmId(null); fetchData(); };
@@ -886,6 +902,9 @@ const ProjectsWithRef = React.forwardRef((_, ref) => {
           <FileField label="Visual Confirmation (Card Thumbnail)" currentUrl={form.image_url} onUpload={(url) => setForm(f => ({ ...f, image_url: url }))} />
           <FileField label="Visual Confirmation (Detail Banner) — IMG 1" currentUrl={form.image_url_2} onUpload={(url) => setForm(f => ({ ...f, image_url_2: url }))} />
           <FileField label="Visual Confirmation (Detail Banner) — IMG 2" currentUrl={form.image_url_3} onUpload={(url) => setForm(f => ({ ...f, image_url_3: url }))} />
+          <FileField label="Visual Confirmation (Detail Banner) — IMG 3" currentUrl={form.image_url_4} onUpload={(url) => setForm(f => ({ ...f, image_url_4: url }))} />
+          <FileField label="Visual Confirmation (Detail Banner) — IMG 4" currentUrl={form.image_url_5} onUpload={(url) => setForm(f => ({ ...f, image_url_5: url }))} />
+          <FileField label="Visual Confirmation (Detail Banner) — IMG 5" currentUrl={form.image_url_6} onUpload={(url) => setForm(f => ({ ...f, image_url_6: url }))} />
           <Field label="Repository Link" name="github_url" value={form.github_url} onChange={handleChange} placeholder="https://github.com/..." />
           <Field label="Live Endpoint" name="live_url" value={form.live_url} onChange={handleChange} placeholder="https://..." />
           <div className="flex gap-4 justify-end mt-4 pt-4 border-t border-white/5">

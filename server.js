@@ -242,11 +242,15 @@ async function initDB() {
     `CREATE TABLE IF NOT EXISTS projects (
       id SERIAL PRIMARY KEY, title VARCHAR(200) NOT NULL, description TEXT,
       tech_stack VARCHAR(500), image_url VARCHAR(500), image_url_2 VARCHAR(500), image_url_3 VARCHAR(500),
+      image_url_4 VARCHAR(500), image_url_5 VARCHAR(500), image_url_6 VARCHAR(500),
       github_url VARCHAR(500), live_url VARCHAR(500), label VARCHAR(100),
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     )`,
     `ALTER TABLE projects ADD COLUMN IF NOT EXISTS image_url_2 VARCHAR(500)`,
     `ALTER TABLE projects ADD COLUMN IF NOT EXISTS image_url_3 VARCHAR(500)`,
+    `ALTER TABLE projects ADD COLUMN IF NOT EXISTS image_url_4 VARCHAR(500)`,
+    `ALTER TABLE projects ADD COLUMN IF NOT EXISTS image_url_5 VARCHAR(500)`,
+    `ALTER TABLE projects ADD COLUMN IF NOT EXISTS image_url_6 VARCHAR(500)`,
     `CREATE TABLE IF NOT EXISTS skills (
       id SERIAL PRIMARY KEY, name VARCHAR(100) NOT NULL, category VARCHAR(100),
       icon_key VARCHAR(100), level INTEGER DEFAULT 80,
@@ -506,12 +510,15 @@ app.post("/api/projects", async (req, res) => {
     image_url,
     image_url_2,
     image_url_3,
+    image_url_4,
+    image_url_5,
+    image_url_6,
     github_url,
     live_url,
     label,
   } = req.body;
   const { rows } = await pool.query(
-    "INSERT INTO projects (title,description,tech_stack,image_url,image_url_2,image_url_3,github_url,live_url,label) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING *",
+    "INSERT INTO projects (title,description,tech_stack,image_url,image_url_2,image_url_3,image_url_4,image_url_5,image_url_6,github_url,live_url,label) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING *",
     [
       title,
       description,
@@ -519,6 +526,9 @@ app.post("/api/projects", async (req, res) => {
       image_url,
       image_url_2,
       image_url_3,
+      image_url_4,
+      image_url_5,
+      image_url_6,
       github_url,
       live_url,
       label,
@@ -534,12 +544,15 @@ app.put("/api/projects/:id", async (req, res) => {
     image_url,
     image_url_2,
     image_url_3,
+    image_url_4,
+    image_url_5,
+    image_url_6,
     github_url,
     live_url,
     label,
   } = req.body;
   const { rows } = await pool.query(
-    "UPDATE projects SET title=$1,description=$2,tech_stack=$3,image_url=$4,image_url_2=$5,image_url_3=$6,github_url=$7,live_url=$8,label=$9 WHERE id=$10 RETURNING *",
+    "UPDATE projects SET title=$1,description=$2,tech_stack=$3,image_url=$4,image_url_2=$5,image_url_3=$6,image_url_4=$7,image_url_5=$8,image_url_6=$9,github_url=$10,live_url=$11,label=$12 WHERE id=$13 RETURNING *",
     [
       title,
       description,
@@ -547,6 +560,9 @@ app.put("/api/projects/:id", async (req, res) => {
       image_url,
       image_url_2,
       image_url_3,
+      image_url_4,
+      image_url_5,
+      image_url_6,
       github_url,
       live_url,
       label,
