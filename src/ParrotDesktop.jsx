@@ -29,7 +29,7 @@ function DesktopIcon({ label, onClick, children, labelClassName = "" }) {
       title={label}
       aria-label={label}
       onClick={onClick}
-      className="desktop-icon group flex w-[64px] shrink-0 flex-col items-center rounded p-1 text-center hover:bg-white/10"
+      className="desktop-icon group flex w-[64px] shrink-0 cursor-pointer flex-col items-center rounded p-1 text-center hover:bg-white/10"
     >
       <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden transition-transform duration-200 group-hover:scale-105">
         {children}
